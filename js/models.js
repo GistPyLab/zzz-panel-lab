@@ -14,6 +14,9 @@ window.PanelModels = (function makeModels(){
  const sun={
  id:"sunbringer",name:"挽昼",roman:"SUNBRINGER",version:"3.4",type:"锋御",element:"燎源",accent:"#f47940",mark:"日",
  description:"防御倍率 / 锐暴 / 暴伤转化",
+ theme:{portrait:"assets/art/sunbringer-portrait.webp",banner:"assets/art/sunbringer-banner.webp"},
+ gaugeTitle:"暴击溢出检查",
+ previewFormula:(a,b,s)=>s.extraCrit===72&&s.sharp===150&&s.extraDef===0&&s.critMode==="converted"&&a.crit>=28&&a.crit<=128&&b.crit>=28&&b.crit<=128?"S = D × (0.58 + 0.015 × C)":null,
  fields:[f("def","防御力","",0,100000,1,"输入局外防御力"),f("crit","暴击率","%",0,500,.1,"按计算设置选择已转化或原始暴击率"),f("critDmg","普通暴伤","%",0,1000,.1,"已转化模式下仅用于展示，不重复相加")],
  settings:[{key:"critMode",label:"暴击率输入口径",type:"select",options:[{value:"converted",label:"已含暴伤转化（参考展柜）"},{value:"raw",label:"未含转化（原始暴击率）"}],help:"若换盘后暴伤减少4.8%且暴击同步减少1.68个百分点，说明已包含转化。"},f("extraCrit","未计入面板的局内暴击","%",0,200,.1,"默认72%为社区0+1参考假设；按实战核对，不重复计算"),f("sharp","局内锐暴伤害","%",0,1000,.1,"基础150%；其他锐暴增益按实战修改"),f("extraDef","额外固定防御","",0,100000,1,"单人默认0，比较相同队友增益可填入"),f("baseDef","基础防御（词条估算）","",0,100000,1,"用于大防御词条增量；887为先前参考值，按实际基础属性修正")],
  defaults,alternate,conditions,evaluate,

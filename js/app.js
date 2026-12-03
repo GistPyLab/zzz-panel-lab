@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const key="zzz-panel-lab:v1";
 let persistent=true, stored={};
 try{stored=JSON.parse(localStorage.getItem(key)||"{}")||{};}catch(e){persistent=false;}
-let model=models.find(m=>m.id===stored.active)||models[0], data;
+let model=models.find(m=>m.id===stored.active)||models[0], data, editGroup="a";
 if(!model){$("character-name").textContent="暂无角色模型";return;}
 const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
 const num=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -37,17 +37,24 @@ function fieldHTML(f,group,value){
 }
 function renderAgents(){
  const query=$("search").value.trim().toLowerCase();
- $("agents").innerHTML=models.filter(m=>[m.name,m.roman,m.element,m.type].join(" ").toLowerCase().includes(query)).map(m=>'<button type="button" class="agent'+(m.id===model.id?' selected':'')+'" data-agent="'+esc(m.id)+'" aria-pressed="'+(m.id===model.id)+'"><span class="agent-mark">'+esc(m.mark||"✦")+'</span><span><b>'+esc(m.name)+'</b><small>'+esc(m.element)+' · '+esc(m.type)+'</small></span></button>').join("")||'<p class="hint">暂无匹配角色</p>';
+ $("agents").innerHTML=models.filter(m=>[m.name,m.roman,m.element,m.type].join(" ").toLowerCase().includes(query)).map(m=>'<button type="button" class="agent'+(m.id===model.id?' selected':'')+'" data-agent="'+esc(m.id)+'" aria-pressed="'+(m.id===model.id)+'"><span class="agent-mark">'+(m.theme?.portrait?'<img src="'+esc(m.theme.portrait)+'" alt="" loading="lazy">':esc(m.mark||"✦"))+'</span><span><b>'+esc(m.name)+'</b><small>'+esc(m.element)+' · '+esc(m.type)+'</small></span></button>').join("")||'<p class="hint">暂无匹配角色</p>';
+}
+function setEditor(g){
+ editGroup=g; for(const k of ["a","b"]){$("fields-"+k).hidden=k!==g;$("edit-"+k).setAttribute("aria-pressed",String(k===g));}
 }
 function renderFields(){
  ["a","b"].forEach(g=>{$("fields-"+g).innerHTML=model.fields.map(f=>fieldHTML(f,g,data[g][f.key])).join("");});
  $("settings-fields").innerHTML=model.settings.map(f=>fieldHTML(f,"s",data.s[f.key])).join("");
+ setEditor(editGroup);
 }
 function renderStatic(){
  document.documentElement.style.setProperty("--orange",model.accent||"#ef7940");
  $("character-name").textContent=model.name;
  $("roman").textContent=model.roman;
  $("mark").textContent=model.mark||"✦";
+ $("gauge-title").textContent=model.gaugeTitle||"状态检查";
+ for(const [id,path] of [["portrait-art",model.theme?.portrait],["banner-art",model.theme?.banner]]){const img=$(id);img.hidden=!path;if(path)img.src=path;else img.removeAttribute("src");}
+ $("hero-art").classList.toggle("no-art",!model.theme?.portrait);
  $("version").textContent="VERSION "+model.version;
  $("tags").innerHTML=[model.element,model.type].map(t=>'<span>'+esc(t)+'</span>').join("");
  $("description").textContent=model.description;
@@ -62,16 +69,19 @@ function table(rows){return '<div class="table-wrap"><table><thead><tr><th scope
 function render(){
  const s=data.s,a=model.evaluate(data.a,s),b=model.evaluate(data.b,s),max=Math.max(a.score,b.score);
  $("score-a").textContent=fmt(a.score);$("score-b").textContent=fmt(b.score);
+ $("hero-formula").textContent=model.previewFormula?.(data.a,data.b,s)||model.formula;
  const equal=Math.abs(a.score-b.score)<1e-8, win=a.score>=b.score?"A":"B", min=Math.min(a.score,b.score);
- $("winner").textContent=equal?"两套方案持平":"方案 "+win+" 更优";
+ $("winner").textContent=equal?"两套方案持平":"方案 "+win+" 相对更优";
+ for(const g of ["a","b"]){const winning=!equal&&win.toLowerCase()===g;$("card-"+g).classList.toggle("is-winner",winning);$("state-"+g).textContent=winning?"· 领先":"";}
  $("lead").textContent=equal?"0.00%":min>0?"+"+fmt((max/min-1)*100)+"%":"—";
  $("lead-note").textContent=equal?"期望伤害评分相同":min>0?"相对于较低评分方案":"较低方案评分为零，无法计算相对提升";
  $("compare-bars").innerHTML=bar("A",max>0?a.score/max*100:0,fmt(max>0?a.score/max*100:0)+"%","a")+bar("B",max>0?b.score/max*100:0,fmt(max>0?b.score/max*100:0)+"%","b");
  const ma=model.metrics(data.a,s,a),mb=model.metrics(data.b,s,b);
- $("metrics").innerHTML=table(ma.map((m,i)=>({label:m.label,a:fmt(m.value,m.digits??1)+m.unit,b:fmt(mb[i].value,mb[i].digits??1)+mb[i].unit})));
+ const raw=model.fields.map(f=>({label:f.label,a:fmt(data.a[f.key],f.step<1?1:0)+f.unit,b:fmt(data.b[f.key],f.step<1?1:0)+f.unit}));
+ $("metrics").innerHTML=table([...raw,...ma.map((m,i)=>({label:m.label,a:fmt(m.value,m.digits??1)+m.unit,b:fmt(mb[i].value,mb[i].digits??1)+mb[i].unit}))]);
  $("gauges").innerHTML=model.gauge?["a","b"].map(g=>{
    const v=model.gauge(data[g],s,g==="a"?a:b);
-   return '<div class="gauge"><div class="gauge-top"><span>方案 '+g.toUpperCase()+' · '+esc(v.label)+'</span><strong>'+fmt(v.value,1)+'%</strong></div><div class="track" role="meter" aria-label="'+esc(v.label)+'" aria-valuemin="0" aria-valuemax="'+v.max+'" aria-valuenow="'+num(v.value,0,v.max)+'"><div class="fill '+g+'" style="width:'+num(v.value/v.max*100,0,100)+'%"></div>'+(v.mid!==undefined?'<i class="mid" style="left:'+num(v.mid/v.max*100,0,100)+'%"></i>':'')+'</div><p class="'+(v.overflow>0?'warn':'')+'">'+esc(v.message)+'</p></div>';
+   return '<div class="gauge"><div class="gauge-top"><span>方案 '+g.toUpperCase()+' · '+esc(v.label)+'</span><strong>'+fmt(v.value,1)+'%</strong></div><div class="track" role="meter" aria-label="'+esc(v.label)+'" aria-valuemin="0" aria-valuemax="'+v.max+'" aria-valuenow="'+num(v.value,0,v.max)+'"><div class="fill '+g+'" style="width:'+num(v.value/v.max*100,0,100)+'%"></div>'+(v.mid!==undefined?'<i class="mid" style="left:'+num(v.mid/v.max*100,0,100)+'%"></i>':'')+'</div><div class="ticks"><span>0%</span>'+(v.mid!==undefined?'<span>'+v.mid+'%</span>':'')+'<span>'+v.max+'%</span></div><p class="'+(v.overflow>0?'warn':'')+'">'+esc(v.message)+'</p></div>';
  }).join(""):"";
  const increments=(model.increments||[]).map(i=>{
    const aa=a.score>0?(model.evaluate(i.apply(data.a,s),s).score/a.score-1)*100:null;
@@ -86,7 +96,7 @@ function render(){
 function switchModel(next){
  if(!next)return;
  if(data)save();
- model=next;data=load(model);
+ model=next;data=load(model);editGroup="a";
  renderAgents();renderFields();renderStatic();render();save();
 }
 function updateField(el,finish){
@@ -107,7 +117,13 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{if(e.target.matches("[data-group][data-key]"))updateField(e.target,true);});
 document.addEventListener("focusout",e=>{if(e.target.matches("input[data-group]"))updateField(e.target,true);});
 $("agents").addEventListener("click",e=>{const b=e.target.closest("[data-agent]");if(b)switchModel(models.find(m=>m.id===b.dataset.agent));});
+$("edit-a").addEventListener("click",()=>setEditor("a"));
+$("edit-b").addEventListener("click",()=>setEditor("b"));
+$("portrait-art").addEventListener("error",()=>{$("portrait-art").hidden=true;$("hero-art").classList.add("no-art");});
+$("banner-art").addEventListener("error",()=>{$("banner-art").hidden=true;});
 $("swap").addEventListener("click",()=>{[data.a,data.b]=[data.b,data.a];renderFields();render();save();});
-$("reset").addEventListener("click",()=>{data={a:{...model.defaults},b:{...model.alternate||model.defaults},s:{...model.conditions}};renderFields();render();save();});
+$("reset").addEventListener("click",()=>{editGroup="a";data={a:{...model.defaults},b:{...model.alternate||model.defaults},s:{...model.conditions}};renderFields();render();save();});
+document.querySelectorAll(".rail a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".rail a").forEach(a=>a.classList.toggle("active",a===link));if(link.getAttribute("href")==="#formula")$("formula").open=true;}));
+document.querySelector(".formula-link").addEventListener("click",()=>{$("formula").open=true;});
 switchModel(model);
 })();
