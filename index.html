@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#181818">
 <title>ZZZ PANEL LAB · 角色面板评分</title>
-<link rel="stylesheet" href="assets/style.css?v=04">
-<script defer src="js/models.js?v=04"></script>
-<script defer src="js/app.js?v=04"></script>
+<link rel="stylesheet" href="assets/style.css?v=05">
+<script defer src="js/models.js?v=05"></script>
+<script defer src="js/app.js?v=05"></script>
+<link rel="stylesheet" href="assets/selfie.css?v=05">
+<script defer src="js/selfie.js?v=05"></script>
 </head>
 <body>
 <div class="site" id="top">
  <header class="masthead">
-  <a href="#top" class="hero-logo" aria-label="ZZZ PANEL LAB 首页"><img src="assets/art/sunbringer-header-v4.webp" id="header-art" alt="ZZZ PANEL LAB · 绝区零角色面板评分与配装计算器" width="1250" height="143"><span class="brand-fallback">ZZZ<br>PANEL LAB</span></a>
+  <a href="#top" class="hero-logo" aria-label="ZZZ PANEL LAB 首页"><img id="header-art" alt="ZZZ PANEL LAB · 绝区零角色面板评分与配装计算器" width="466" height="143" src="assets/art/lab-brand-v5.webp"><span class="brand-fallback">ZZZ<br>PANEL LAB</span></a>
+  <div id="selfie-scene" class="selfie-scene" hidden aria-hidden="true"><img id="trio-normal" class="trio normal" alt="" draggable="false" width="860" height="518"><img id="trio-photo" class="trio photo" alt="" draggable="false" width="860" height="518"><span id="phone-flash" class="phone-flash"></span><span class="photo-tape">TRIPLE / BEAT</span></div>
   <div class="header-tools"><a href="https://github.com/Geistyp/zzz-panel-lab" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.6.1.8-.2.8-.5v-2.1c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1.1 1.8 2.9 1.3 3.6 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-3 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.7.1 3 .7.8 1.1 1.8 1.1 3 0 4.2-2.7 5.2-5.3 5.5.4.4.8 1.1.8 2.1v3.6c0 .3.2.7.8.5A11.1 11.1 0 0 0 12 .9Z"/></svg></a><button type="button" id="help-btn" aria-label="公式说明" title="公式说明">?</button><button type="button" id="settings-btn" aria-label="计算设置" title="计算设置">⚙</button></div>
  </header>
  <nav class="rail" aria-label="页面导航"><a class="active" href="#workbench"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg><span>角色计算</span></a><a href="#comparison"><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>配装对比</span></a><button type="button" data-dialog="formula"><svg viewBox="0 0 24 24"><path d="M3 21V12h4v9M10 21V7h4v14M17 21V3h4v18"/></svg><span>数据与公式</span></button><button type="button" data-dialog="changes"><svg viewBox="0 0 24 24"><path d="M2 4c4-1 7 0 10 2v15c-3-2-6-3-10-2zm20 0c-4-1-7 0-10 2v15c3-2 6-3 10-2z"/></svg><span>更新日志</span></button><div class="rail-end" aria-hidden="true"><b>ZZZ</b><span class="barcode"></span></div></nav>
  <main id="workbench" class="board">
-  <aside class="character-art" aria-hidden="true"><img src="assets/art/sunbringer-collage-v4.webp" id="portrait-art" alt="" width="379" height="868"><span id="art-mark" hidden>日</span></aside>
+  <aside class="character-art" aria-hidden="true"><img id="portrait-art" alt="" width="972" height="1619" src="assets/art/sunbringer-portrait-v5.webp"><span id="art-mark" hidden>日</span></aside>
   <section class="identity" aria-labelledby="character-name"><div class="name-paper"><h1 id="character-name">挽昼</h1><div class="name-eng"><span id="roman-name">Wanzhou</span><span id="roman-code">SUNBRINGER</span></div></div><div class="tags" id="tags"></div></section>
   <section class="hero-formula"><h2 class="title-paper blue">伤害评分公式 <small>（单人基础）</small></h2><div class="formula-line"><div class="formula-paper" id="hero-formula">S = D × (0.58 + 0.015 × C)</div><button type="button" class="paper-btn" data-dialog="formula"><span>▤</span> 公式说明 ↗</button></div></section>
   <article class="panel light editor" id="editor"><h2 class="title-paper">面板输入 <span class="yellow-mark">?</span></h2><div class="field-list" id="fields-a"></div><div class="field-list" id="fields-b" hidden></div><div class="field-list shared" id="editor-settings"></div><p class="panel-note" id="editor-note">当前编辑方案 A · 自动计算</p></article>
@@ -28,8 +31,9 @@
   <article class="panel marginals"><h2 class="title-paper">副词条边际收益 <small>（<span id="marginal-name">挽昼</span>）</small></h2><div id="marginals" class="table-box"></div><p class="small-note">单条词条增加后的实际评分提升，其他条件不变。</p></article>
   <article class="panel slots"><h2 class="title-paper" id="slot-title">4号位主属性对比</h2><div id="advice"></div></article>
   <section class="agent-dock" id="agents-dock" aria-label="角色选择"><div class="dock-label"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.4"/><path d="M2 20v-3a7 7 0 0 1 14 0v3zM17 14c5-1 6 2 6 5v1h-5"/></svg><span>角色切换</span></div><div id="agents" class="agent-list"></div><div class="locked" aria-label="尚未开放的角色"><b>+</b><small>添加角色</small></div><div class="locked"><b>▣</b><small>敬请期待</small></div><div class="locked optional"><b>▣</b><small>敬请期待</small></div><div class="locked optional"><b>▣</b><small>敬请期待</small></div></section>
-  <footer><span>ZZZ PANEL LAB / FAN-MADE · V0.4</span><span>本地计算 · <span id="storage-status">自动保存</span> · 非官方</span></footer>
+  <footer><span>ZZZ PANEL LAB / FAN-MADE · V0.5</span><span>本地计算 · <span id="storage-status">自动保存</span> · 非官方</span></footer>
  </main>
+ <div id="pull-layer" class="pull-layer" hidden><svg class="pull-rope" aria-hidden="true"><path id="rope-shadow" fill="none" stroke="#0c0b0a" stroke-width="5" stroke-linecap="round"/><path id="rope-color" fill="none" stroke="#f15c27" stroke-width="2.6" stroke-linecap="round"/><path id="rope-highlight" fill="none" stroke="#ffd0a2" stroke-width=".65" stroke-linecap="round"/></svg><button type="button" id="pull-charm" class="pull-charm" title="拖动挂饰，松手拍照" aria-label="拉动挂饰，松手触发拍照；也可按空格或回车"><img id="charm-art" alt="" draggable="false"><span class="charm-fallback" aria-hidden="true">✦</span></button><div id="pull-hint" class="pull-hint" aria-hidden="true">PULL / 拉一下</div><span id="photo-status" class="sr" role="status" aria-live="polite"></span></div>
 </div>
 <dialog id="dialog"><form method="dialog" class="dialog-head"><h2 id="dialog-title">数据与公式</h2><button aria-label="关闭" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <noscript>请启用 JavaScript 以使用计算器。</noscript>

@@ -1,0 +1,29 @@
+/* V0.5: independent art, reel and photograph scene. */
+.site{isolation:isolate}
+.masthead.has-selfie{height:calc(194*var(--unit));overflow:visible;background:var(--grain);isolation:isolate}
+.masthead.has-selfie::before{content:"";position:absolute;inset:0 21% 0 0;z-index:-1;background:radial-gradient(#13191b 1px,transparent 1.7px) 0 0/7px 7px,#48bacb;clip-path:polygon(0 0,45% 0,40% 14%,65% 9%,81% 0,99% 0,100% 28%,92% 41%,98% 54%,86% 68%,89% 86%,76% 100%,0 100%)}
+.masthead.has-selfie .hero-logo{position:absolute;left:0;top:0;width:34%;height:100%;display:flex;align-items:center;z-index:1;overflow:hidden}
+.masthead.has-selfie .hero-logo img{width:100%;height:auto;object-fit:contain;display:block}
+.selfie-scene{position:absolute;z-index:2;top:0;right:10%;height:100%;aspect-ratio:860/518;max-width:58%;pointer-events:none;isolation:isolate}
+.selfie-scene .trio{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.selfie-scene .photo{opacity:0;transition:opacity .095s ease-out}
+.selfie-scene.is-photo .photo{opacity:1}
+.photo-tape{position:absolute;right:-5%;bottom:8%;background:#65c8d1;color:#151718;font-weight:900;font-size:calc(12*var(--unit));letter-spacing:.07em;padding:2px 8px;transform:rotate(-8deg);box-shadow:2px 3px #111;clip-path:polygon(2% 2%,100% 0,98% 96%,0 100%)}
+.phone-flash{position:absolute;z-index:4;left:var(--flash-x,8%);top:var(--flash-y,54%);width:calc(100*var(--unit));aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;filter:drop-shadow(0 0 9px #fff);background:#fffdf1;clip-path:polygon(50% 0,58% 35%,80% 12%,72% 38%,100% 45%,73% 58%,90% 85%,60% 72%,50% 100%,40% 72%,15% 87%,28% 60%,0 50%,29% 40%,12% 13%,37% 33%)}
+.selfie-scene.flash .phone-flash{animation:phoneFlash .34s ease-out both}
+@keyframes phoneFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(.68)}}
+.pull-layer{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+.pull-rope{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pull-charm{--charm-size:clamp(51px,5.4vw,82px);position:absolute;left:0;top:0;width:var(--charm-size);height:var(--charm-size);padding:0;background:transparent;border:0;border-radius:12px;pointer-events:auto;cursor:grab;touch-action:none;transform-origin:50% 0;will-change:transform;filter:drop-shadow(2px 4px 2px #000b);user-select:none;-webkit-user-select:none}
+.pull-charm.dragging{cursor:grabbing;filter:drop-shadow(0 0 5px #ffb521) drop-shadow(2px 4px 2px #000b)}
+.pull-charm img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.charm-fallback{display:none;width:75%;height:75%;place-items:center;background:#e6e2d7;color:#151515;border:4px double #222;border-radius:12px;transform:rotate(25deg);font-size:30px;box-shadow:2px 2px #f8c835}
+.pull-charm.no-art .charm-fallback{display:grid}
+.pull-hint{position:absolute;left:0;top:0;background:#f6ca35;color:#161616;font-size:10px;font-weight:900;padding:3px 7px;letter-spacing:.04em;transform:rotate(-6deg);box-shadow:2px 2px #111;white-space:nowrap;opacity:.92;transition:opacity .2s;pointer-events:none}
+.pull-layer.has-pulled .pull-hint,.pull-layer.is-dragging .pull-hint{opacity:0}
+/* Full-resolution portrait replaces the older red sleeve collage. Preserve the complete face and silhouette. */
+.character-art:has(img[src*="portrait-v5"]){top:calc(1*var(--unit));left:0;width:26.1%;}
+.character-art img[src*="portrait-v5"]{width:100%;height:auto;max-width:none;object-fit:contain;filter:drop-shadow(3px 5px 0 #050505);}
+.character-art:has(img[src*="portrait-v5"])::after{content:"";position:absolute;left:3%;top:5%;width:88%;height:88%;z-index:-1;background:radial-gradient(#101415 1px,transparent 1.5px) 0 0/6px 6px,#328a99;clip-path:polygon(0 15%,23% 1%,79% 5%,100% 0,96% 33%,87% 44%,100% 67%,90% 80%,98% 100%,0 96%);transform:rotate(-5deg)}
+@media(max-width:760px){.masthead.has-selfie{height:clamp(114px,25vw,180px)}.masthead.has-selfie .hero-logo{width:36%;align-items:center}.selfie-scene{right:1%;max-width:63%;height:100%}.masthead.has-selfie .header-tools{z-index:5;top:4px;right:3px}.photo-tape{font-size:8px;padding:2px 4px;right:5%}.pull-charm{--charm-size:48px}.pull-hint{font-size:8px}.character-art:has(img[src*="portrait-v5"]){width:43%;max-width:250px;top:0}}
+@media(prefers-reduced-motion:reduce){.selfie-scene .photo{transition:none}.selfie-scene.flash .phone-flash{animation:none}.pull-hint{transition:none}}
