@@ -37,7 +37,7 @@ function fieldHTML(f,group,value){
 }
 function renderAgents(){
  const query=$("search").value.trim().toLowerCase();
- $("agents").innerHTML=models.filter(m=>[m.name,m.roman,m.element,m.type].join(" ").toLowerCase().includes(query)).map(m=>'<button type="button" class="agent'+(m.id===model.id?' selected':'')+'" data-agent="'+esc(m.id)+'" aria-pressed="'+(m.id===model.id)+'"><span class="agent-mark">'+(m.theme?.portrait?'<img src="'+esc(m.theme.portrait)+'" alt="" loading="lazy">':esc(m.mark||"✦"))+'</span><span><b>'+esc(m.name)+'</b><small>'+esc(m.element)+' · '+esc(m.type)+'</small></span></button>').join("")||'<p class="hint">暂无匹配角色</p>';
+ $("agents").innerHTML=models.filter(m=>[m.name,m.roman,m.element,m.type].join(" ").toLowerCase().includes(query)).map(m=>'<button type="button" class="agent'+(m.id===model.id?' selected':'')+'" data-agent="'+esc(m.id)+'" aria-pressed="'+(m.id===model.id)+'"><span class="agent-mark">'+((m.theme?.thumbnail||m.theme?.portrait)?'<img src="'+esc(m.theme.thumbnail||m.theme.portrait)+'" alt="" loading="lazy">':esc(m.mark||"✦"))+'</span><span><b>'+esc(m.name)+'</b><small>'+esc(m.element)+' · '+esc(m.type)+'</small></span></button>').join("")||'<p class="hint">暂无匹配角色</p>';
 }
 function setEditor(g){
  editGroup=g; for(const k of ["a","b"]){$("fields-"+k).hidden=k!==g;$("edit-"+k).setAttribute("aria-pressed",String(k===g));}
@@ -53,7 +53,7 @@ function renderStatic(){
  $("roman").textContent=model.roman;
  $("mark").textContent=model.mark||"✦";
  $("gauge-title").textContent=model.gaugeTitle||"状态检查";
- for(const [id,path] of [["portrait-art",model.theme?.portrait],["banner-art",model.theme?.banner]]){const img=$(id);img.hidden=!path;if(path)img.src=path;else img.removeAttribute("src");}
+ for(const [id,path,fallback] of [["portrait-art",model.theme?.portrait,model.theme?.portraitFallback],["banner-art",model.theme?.banner,model.theme?.bannerFallback]]){const img=$(id);img.hidden=!path;img.dataset.fallback=fallback||"";img.dataset.fallbackUsed="false";img.classList.remove("preview-art");if(path)img.src=path;else img.removeAttribute("src");}
  $("hero-art").classList.toggle("no-art",!model.theme?.portrait);
  $("version").textContent="VERSION "+model.version;
  $("tags").innerHTML=[model.element,model.type].map(t=>'<span>'+esc(t)+'</span>').join("");
@@ -119,8 +119,7 @@ document.addEventListener("focusout",e=>{if(e.target.matches("input[data-group]"
 $("agents").addEventListener("click",e=>{const b=e.target.closest("[data-agent]");if(b)switchModel(models.find(m=>m.id===b.dataset.agent));});
 $("edit-a").addEventListener("click",()=>setEditor("a"));
 $("edit-b").addEventListener("click",()=>setEditor("b"));
-$("portrait-art").addEventListener("error",()=>{$("portrait-art").hidden=true;$("hero-art").classList.add("no-art");});
-$("banner-art").addEventListener("error",()=>{$("banner-art").hidden=true;});
+for(const id of ["portrait-art","banner-art"]){$(id).addEventListener("error",()=>{const img=$(id);if(img.dataset.fallback&&img.dataset.fallbackUsed!=="true"){img.dataset.fallbackUsed="true";img.classList.add("preview-art");img.src=img.dataset.fallback;return;}img.hidden=true;if(id==="portrait-art")$("hero-art").classList.add("no-art");});}
 $("swap").addEventListener("click",()=>{[data.a,data.b]=[data.b,data.a];renderFields();render();save();});
 $("reset").addEventListener("click",()=>{editGroup="a";data={a:{...model.defaults},b:{...model.alternate||model.defaults},s:{...model.conditions}};renderFields();render();save();});
 document.querySelectorAll(".rail a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".rail a").forEach(a=>a.classList.toggle("active",a===link));if(link.getAttribute("href")==="#formula")$("formula").open=true;}));

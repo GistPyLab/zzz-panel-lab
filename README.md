@@ -42,3 +42,7 @@ js/app.js           通用渲染、输入、比较、本地保存
 - 工作台信息组织参考：https://h-void.github.io/zzz-dmg-calculator/
 
 独立实现，不复制参考计算站的代码。角色图像来自已确认的概念稿裁切，非官方工具。
+
+## V0.3 高清素材与导航
+
+导航栏使用独立矢量金属轨道、矢量图标及漫画式按钮。角色图片采用 contain 显示，避免裁掉脸和强制拉伸。高清素材需上传到 `assets/art/sunbringer-portrait-hd.webp`（1024×1536 重绘）和 `assets/art/triple-beat-banner-hd.webp`（1303×726 游戏参考图临时裁切）。尚未上传时仅使用小尺寸旧预览，不再放大。

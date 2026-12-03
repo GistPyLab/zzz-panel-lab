@@ -14,7 +14,7 @@ window.PanelModels = (function makeModels(){
  const sun={
  id:"sunbringer",name:"挽昼",roman:"SUNBRINGER",version:"3.4",type:"锋御",element:"燎源",accent:"#f47940",mark:"日",
  description:"防御倍率 / 锐暴 / 暴伤转化",
- theme:{portrait:"assets/art/sunbringer-portrait.webp",banner:"assets/art/sunbringer-banner.webp"},
+ theme:{portrait:"assets/art/sunbringer-portrait-hd.webp",banner:"assets/art/triple-beat-banner-hd.webp",portraitFallback:"assets/art/sunbringer-portrait.webp",bannerFallback:"assets/art/sunbringer-banner.webp",thumbnail:"assets/art/sunbringer-portrait.webp"},
  gaugeTitle:"暴击溢出检查",
  previewFormula:(a,b,s)=>s.extraCrit===72&&s.sharp===150&&s.extraDef===0&&s.critMode==="converted"&&a.crit>=28&&a.crit<=128&&b.crit>=28&&b.crit<=128?"S = D × (0.58 + 0.015 × C)":null,
  fields:[f("def","防御力","",0,100000,1,"输入局外防御力"),f("crit","暴击率","%",0,500,.1,"按计算设置选择已转化或原始暴击率"),f("critDmg","普通暴伤","%",0,1000,.1,"已转化模式下仅用于展示，不重复相加")],
