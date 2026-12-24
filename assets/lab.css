@@ -201,3 +201,6 @@ body[data-role=severian] .character-art img{object-position:55% 50%}
  body:not([data-role=sunbringer]) .character-art{height:min(83vw,433px)}
 }
 @media(min-width:520px) and (max-width:760px){.selfie-scene{left:auto;right:calc(50% - 9px - clamp(189px,41.5vw,298px))}}
+@media(max-width:374px){
+ .editor .strips{white-space:normal;line-height:1.35;padding:5px 2px;font-size:10px;overflow-wrap:anywhere}
+}
