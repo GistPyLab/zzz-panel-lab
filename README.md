@@ -2,7 +2,27 @@
 
 绝区零角色面板评分工作台。纯静态站点，无后端、无第三方依赖。
 
-## V0.2 / Triple Beat
+## V0.6.0 五角色配装对比
+
+[打开 ZZZ Panel Lab](https://gistpylab.github.io/zzz-panel-lab/)
+
+挽昼、克拉蕾使用防御力和两次锐暴判定。希格莉德、赛维里安、佩洛伊斯使用攻击与常规暴击。评分针对 60 级代理人，在同一角色、同一技能和当前增益生效时比较两套方案。独立倍率和共同的抗性区、易伤区等约去，不能用来比较不同技能、角色或整队循环。
+
+- 在局外面板填入完整攻防和双暴。锋御默认面板已含暴伤转化。输入原始暴击率时切换口径。
+- 5 号位选择直接计入 30% 属性伤害或 24% 穿透。额外属性中排除已勾选的效果。4 号位只用于扣掉原主属性后模拟换盘。百分比词条的基础攻防用角色与音擎白值之和，请按实际装备调整。
+- 挽昼可在两套方案中分别选择星之碑或荆棘玫瑰，设置丽娜、知更鸟和敌方防御。快捷组合假定一影以上丽娜靠近人偶且潜能转防生效，知更鸟以重音节拍进入协奏。首次使用不默认叠加两位队友的专属音擎和雪兔 4 件效果。敌防 953 为可编辑算例。角色和装备按技能说明的触发条件取值，不自动假定覆盖率。
+- 防御区按 794 / (794 + 剩余防御) 估算。减防与无视防御相加，再与穿透率分别作用，最后扣除固定穿透值。剩余防御最低为 0。
+- 每名角色保存独立 A/B 数据，沿用浏览器中的 zzz-panel-lab:v1。挽昼旧版 72% 迁移为 40% 极昼、20% 音擎和 12% 星之碑，其他旧值迁移为手动输入。
+- 运行 `node --test tests/models.test.js` 检查公式。网页不需要 Node 或构建步骤。使用 `python -m http.server 8000` 即可本地预览。
+
+### 资料和插图
+
+技能说明参考 [AstraVoy](https://astravoy.net/zh-Hans/zzz/agents)及[战斗机制](https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/)。详细参数见各角色的公式说明。
+新增角色插图来自游戏公开图鉴素材，角色及游戏美术版权归原权利人。出处为[克拉蕾](https://wikiwiki.jp/zenless/クラレッタ)、[希格莉德](https://www.prydwen.gg/zenless/characters/sigrid)、[赛维里安](https://zzz.gachabase.net/agents/1631/severian/release?lang=chs)、[佩洛伊斯](https://gamewith.jp/zenless/559151)。本站为非官方同人计算工具。
+
+<details><summary>早期版本记录</summary>
+
+## 历史版本 V0.2 / Triple Beat
 
 采用已确认的街头朋克拼贴概念稿：顶部横幅、左侧角色插画、A/B 编辑切换、对比贴纸、金属撕纸框与底部角色卡。计算与本地存储沿用 V0.1。
 
@@ -28,7 +48,7 @@ js/app.js           通用渲染、输入、比较、本地保存
 
 ## 部署
 
-在 GitHub 仓库 Settings → Pages 中，选择 Deploy from a branch，选择 main / (root)，保存。无需 npm 或构建。站点在启用且部署成功后通常为 https://geistyp.github.io/zzz-panel-lab/ 。
+在 GitHub 仓库 Settings → Pages 中，选择 Deploy from a branch，选择 main / (root)，保存。无需 npm 或构建。站点在启用且部署成功后通常为 https://gistpylab.github.io/zzz-panel-lab/ 。
 
 本地可用任意静态文件服务器预览，例如 `python -m http.server 8000`。
 
@@ -46,3 +66,5 @@ js/app.js           通用渲染、输入、比较、本地保存
 ## V0.3 高清素材与导航
 
 导航栏使用独立矢量金属轨道、矢量图标及漫画式按钮。角色图片采用 contain 显示，避免裁掉脸和强制拉伸。高清素材需上传到 `assets/art/sunbringer-portrait-hd.webp`（1024×1536 重绘）和 `assets/art/triple-beat-banner-hd.webp`（1303×726 游戏参考图临时裁切）。尚未上传时仅使用小尺寸旧预览，不再放大。
+
+</details>
