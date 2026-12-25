@@ -24,27 +24,19 @@ const cast=[
   ["severian","赛维里安","Severian","风","3.3",1571,[2980,90.4,148],[2840,100,143.2]],
   ["pyrois","佩洛伊斯","Pyrois","以太","3.0",1562,[3230,78.4,161.2],[3110,88,156.4]]
 ];
-const common="队伍与其他增益",enemy="敌人与穿透",disc="装备补充",mech="技能与面板",rgroup="丽娜",bgroup="知更鸟";
-function team(s){
-  const rina=s.rina!=="off", robin=s.robin!=="off", potential=rina&&active(s.potential);
-  const rp=rina?s.rinaPen+(potential?1.6:0):0;
-  const pen=rina?Math.min(30,12+rp*.25)*(s.rina==="near"?1.3:1):0;
-  const rdef=potential?Math.min(468,rp*6.5):0;
-  const steps=clamp(Math.floor((s.hp-16000)/1000),0,10);
-  const bdef=robin?steps*(44+3*s.skill)*(s.robin==="beat"?1.25:1):0;
-  const dmg=(rina?Number(s.cradle):0)+(robin?(active(s.shield)?20:0)+6*Number(s.rabbit):0);
-  return {dmg,pen,rdef,bdef,rp,def:rdef+bdef};
-}
+const common="队伍与其他增益",enemy="敌人与穿透",disc="装备补充",mech="技能与面板";
+const setupTeam=root.PanelTeams||(typeof require==="function"&&require("./teams.js"));
 function model([id,name,romanName,element,version,base,left,right]){
   const sun=id==="sunbringer", claret=id==="claret", armor=sun||claret;
   const ice=id==="sigrid",wind=id==="severian", fire=id==="pyrois";
   const stat=armor?"def":"atk", title=armor?"防御力":"攻击力", symbol=armor?"D":"A";
   const el=sun?"火":element, limit=armor?200:100;
+  const team=setupTeam(id,armor,{choice,toggle,num});
   const fields=[
     num(stat,title,"","直接填局外面板，含已穿戴的主属性。",100000,"",armor?"⛨":"✧"),
     num("crit","暴击率","%",armor?"默认填已含普通暴伤转化的局外暴击率，输入原始值时请切换口径。":"填局外暴击率，不含勾选的局内状态。",500,"","✦"),
     num("critDmg","暴击伤害","%",armor?"普通暴伤只参与初始转化。若暴击率已含转化，此项仅用于查看和模拟换盘。":"局外暴伤。已计入的战斗加成请在条件中关闭。",1000,"","✶"),
-    choice("five","5 号位", {element:el+"伤 +30%",pen:"穿透率 +24%",other:"其他 / 自填"},"S 级满级主属性。选其他时，攻防主属性已含在面板内，增伤和穿透可在装备补充里填。"),
+    choice("five","5 号位", {element:el+"伤 +30%",pen:"穿透率 +24%",main:title+(armor?" +48%":" +30%"),other:"其他 / 自填"},"满级 S 盘按所选属性计入。攻击或防御主属性已含在局外面板里，模拟时按基础值先扣除。选其他时，手动排除 5 号盘的增伤与穿透。"),
     choice("four","4 号位",{crit:"暴击率 +24%",critDmg:"暴伤 +48%",main:title+(armor?" +48%":" +30%"),none:"其他 / 未指定"},"仅用于 4 号盘换盘模拟，不会向面板重复加主属性。"),
     ...(sun?[choice("set","4 件套",{monument:"星之碑",rose:"荆棘玫瑰",none:"其他 / 手动"},"星之碑加 12% 暴击率，火属性锐化伤害无视 20% 防御。",disc)]:[]),
     num("damage","额外增伤","%","该方案专有的同乘区增伤。排除已选 5 号位和已勾选效果。",1000,disc),
@@ -62,7 +54,9 @@ function model([id,name,romanName,element,version,base,left,right]){
     extraCrit:0,extraDmg:0,extraPen:0,enemyDef:953,shred:0,baseDef:base,
     ...(armor?{critMode:"converted",extraDef:0,sharp:150,link:sun?"auto":"on"}:
        {extraAtk:0,extraCD:0,atkRate:0,link:"on"}),
-    ...(sun?{day:"on",signature:"on",critSource:"auto",rina:"off",rinaPen:70.4,potential:"on",cradle:"0",robin:"off",hp:26000,skill:"12",birdGear:"off",shield:"on",rabbit:"0"}:{}),
+    ...team.defaults,
+    ...(sun?{day:"on",signature:"on",critSource:"auto"}:{}),
+    ...(ice||wind?{mindPen:"off"}:{}),
     ...(claret?{scarlet:"on"}:{}),
     ...(ice?{sky:"on",dye:"off"}:{}),
     ...(wind?{storm:"on",ally:"off"}:{}),
@@ -100,21 +94,11 @@ function model([id,name,romanName,element,version,base,left,right]){
     ]:[]),
     num("baseDef","基础"+title,"","角色与音擎的基础数值之和，仅影响百分比词条和主属性换盘估算。示例值请按实际修正。",10000,mech),
     num("extraCrit","共用暴击增益","%",sun?"自动模式仅补充额外暴击。手填模式输入包括极昼、音擎、套装在内的总增益。":"仅填技能开关和面板之外的暴击。",400,mech),
-    ...(sun?[
-      choice("rina","穿透共享",{off:"未生效",base:"基础 / 范围外",near:"1 影以上 · 近人偶"},"满核心且人偶在场。1 影以上、人偶 10 米内，穿透共享按 130% 计算。",rgroup),
-      num("rinaPen","丽娜局外穿透率","%","不含潜能在局内提供的 1.6%。满配示例为 70.4%。",100,rgroup),
-      toggle("potential","穿透转防御","启用该项潜能后，丽娜穿透率 +1.6%，每 1% 给全队 6.5 防御，最多 468。",rgroup,"潜能生效","未解锁"),
-      choice("cradle","啜泣摇篮",{0:"未计入","10":"一阶 · 初始 +10%","20.2":"一阶 · 满层 +20.2%"},"按当前叠层选择，其他叠层和精炼可手填共用增伤。",rgroup),
-      choice("robin","守护咏叹",{off:"未生效",normal:"常规协奏",beat:"重音节拍 · 强化"},"重音节拍使防御加成及上限提高 25%。",bgroup),
-      num("hp","知更鸟初始生命","","按超过 16000 的完整千点估算，26000 封顶。",100000,bgroup),
-      choice("skill","特殊技等级",Object.fromEntries(Array.from({length:16},(_,i)=>[String(i+1),"Lv. "+(i+1)])),"每档防御 = 44 + 3 × 等级。",bgroup),
-      toggle("shield","激昂咏叹","获得和鸣护盾后的增伤，按覆盖期计算。",bgroup,"增伤 +20%"),
-      choice("birdGear","星韵流彩",{off:"未装备",shield:"一阶 · 仅护盾",one:"一阶 · 追加 1 层",two:"一阶 · 追加 2 层"},"按一阶护盾锐暴 +15% 生效，追加攻击每层增伤 8.5%。",bgroup),
-      choice("rabbit","雪兔梦游仙境",{0:"未计入",1:"1 层 +6%",2:"2 层 +12%",3:"3 层 +18%"},"只计已触发的 4 件套层数。",bgroup)
-    ]:[]),
+    ...team.fields,
+    ...(ice||wind?[toggle("mindPen",ice?"二影 · 枪式":"二影 · 极限闪避",ice?"只计出枪式和普通攻击敛枪式，其他攻击关闭。":"极限闪避或释放苍风影猎后 25 秒内生效。",enemy,ice?"穿透率 +24%":"穿透率 +20%")]:[]),
     ...(armor?[num("extraDef","其他固定防御","","不含已自动计入的队友防御。",50000,common)]:
       [num("extraAtk","其他固定攻击","","其他额外固定攻击力。",50000,common),
-       num("atkRate","局内攻击提升","%","对局外攻击力生效，不乘固定攻击。",500,common),
+       num("atkRate","局内攻击提升","%","对局外攻击力生效，不乘固定攻击。请排除队友已计入的加成。",500,common),
        num("extraCD","其他暴伤","%","不含已勾选的额外能力。",500,common)]),
     num("extraDmg","共用增伤","%","填双方共有的同区增伤，例如场地、队友或驱动盘效果。不要重复填写已勾选的增益。",2000,common),
     num("extraPen","其他穿透率","%","不含已勾选的丽娜和 5 号盘。",100,enemy),
@@ -122,26 +106,24 @@ function model([id,name,romanName,element,version,base,left,right]){
     num("enemyDef","敌人原始防御","","60 级代理人等级基数 794。953 是算例，可改为目标原始防御。",100000,enemy)
   ];
   function evaluate(v,s){
-    const party=sun?team(s):{def:0,dmg:0,pen:0};
+    const party=team.calculate(s);
     const ally=active(s.link)||(sun&&s.link==="auto"&&s.robin!=="off");
-    const bird=sun&&s.robin!=="off"&&s.birdGear!=="off";
     const monument=sun&&v.set==="monument", rose=sun&&v.set==="rose";
     const engine=sun&&active(s.signature),day=sun&&active(s.day);
     const builtin=(day?40:0)+(engine?20:0)+(monument?12:0)+(rose?(v.def>=1800?16:v.def>=1000?8:0):0);
     const converted=v.crit+(armor&&s.critMode==="raw"?v.critDmg*.35:0);
     const autoCrit=(sun&&s.critSource==="auto"?builtin:0)+(claret&&active(s.scarlet)?30:0)+(ice&&active(s.sky)?66:0);
-    const total=converted+autoCrit+s.extraCrit+v.critPlus;
+    const total=converted+autoCrit+s.extraCrit+v.critPlus+party.crit;
     const p1=clamp(total/100),p2=armor?clamp(total/100-1):0;
-    const fixed=armor?s.extraDef+party.def:s.extraAtk+(ally&&ice?840:0)+(ally&&wind?850*p1:0);
-    const power=v[stat]*(armor?1:1+s.atkRate/100)+fixed;
-    const critBonus=armor?s.sharp+v.sharpPlus+(ally?25:0)+(bird?15:0):
-        v.critDmg+v.cdPlus+s.extraCD+(wind&&active(s.storm)?60:0)+(fire&&ally?40:0)+(fire&&active(s.sunset)?40:0);
+    const fixed=armor?s.extraDef+party.def:s.extraAtk+party.atk+(ally&&ice?840:0)+(ally&&wind?850*p1:0);
+    const power=v[stat]*(armor?1:1+(s.atkRate+party.rate)/100)+fixed;
+    const critBonus=armor?s.sharp+v.sharpPlus+(ally?25:0)+party.sharp:
+        v.critDmg+v.cdPlus+s.extraCD+party.cd+(wind&&active(s.storm)?60:0)+(fire&&ally?40:0)+(fire&&active(s.sunset)?40:0);
     const r=critBonus/100, factor=(1+r*p1)*(1+r*p2);
     const dmg=s.extraDmg+v.damage+party.dmg+(v.five==="element"?30:0)+(engine?20:0)+(rose?15:0)
-        +(ice&&ally&&active(s.dye)?15:0)+(wind?25+(active(s.ally)?30:0):0)+(fire&&active(s.flare)?40:0)
-        +(bird?(s.birdGear==="two"?17:s.birdGear==="one"?8.5:0):0);
-    const pen=s.extraPen+v.pen+party.pen+(v.five==="pen"?24:0);
-    const ignore=s.shred+v.ignore+(day?20:0)+(monument?20:0);
+        +(ice&&ally&&active(s.dye)?15:0)+(wind?25+(!party.active.length&&active(s.ally)?30:0):0)+(fire&&active(s.flare)?40:0);
+    const pen=s.extraPen+v.pen+party.pen+(v.five==="pen"?24:0)+(active(s.mindPen)?(ice?24:wind?20:0):0);
+    const ignore=s.shred+v.ignore+party.shred+(day?20:0)+(monument?20:0);
     const residual=Math.max(0,s.enemyDef*clamp(1-ignore/100)*clamp(1-pen/100)-v.flat);
     const mitigation=794/(794+residual);
     // Keep one normalization for both sides even when sharp damage differs.
@@ -166,11 +148,18 @@ function model([id,name,romanName,element,version,base,left,right]){
     apply:(v,s)=>change(v,s,k,amt)}));
   function compare(v,s,slot){
     const rows=[];
+    let threshold=null,outside=null;
     if(slot==="five"){
-      for(const [kind,label] of [["element",el+"伤 +30%"],["pen","穿透 +24%"]]){
-        const e=evaluate({...v,five:kind},s);
-        rows.push({label,score:e.score,detail:kind==="element"?"总增伤 "+pct(e.dmg):"总穿透率 "+pct(e.pen)});
-      }
+      const base=v.five==="main"?change(v,s,"main",armor?-48:-30):v;
+      if(base[stat]<0)return {error:"面板低于所选 5 号盘主属性。请核对基础"+title+"。"};
+      const element=evaluate({...base,five:"element"},s);
+      const pen=evaluate({...base,five:"pen"},s);
+      rows.push({label:el+"伤 +30%",score:element.score,detail:"总增伤 "+pct(element.dmg)},
+        {label:"穿透率 +24%",score:pen.score,detail:"总穿透率 "+pct(pen.pen,2)});
+      // At equal scores, (130 + outside) * M_element = (100 + outside) * M_pen.
+      outside=pen.dmg;
+      const gain=pen.mitigation-element.mitigation;
+      if(gain>1e-12)threshold=30*element.mitigation/gain-100;
     }else{
       const boosts={crit:24,critDmg:48,main:armor?48:30};
       if(!boosts[v.four])return {error:"在面板中选好当前的 4 号主属性，即可模拟等副词条换盘。"};
@@ -182,7 +171,7 @@ function model([id,name,romanName,element,version,base,left,right]){
       }
     }
     const peak=Math.max(...rows.map(x=>x.score));
-    return {rows:rows.map(x=>({...x,relative:peak>0?100*x.score/peak:0,best:Math.abs(x.score-peak)<1e-7})),peak};
+    return {threshold,outside,rows:rows.map(x=>({...x,relative:peak>0?100*x.score/peak:0,best:Math.abs(x.score-peak)<1e-7})),peak};
   }
   const formula=armor?"S = D × (1+rP₁)(1+rP₂) × M / K":"S = A × (1 + cB) × M";
   const formulaNotes=[
@@ -190,18 +179,21 @@ function model([id,name,romanName,element,version,base,left,right]){
       "A 为局内攻击力，c 为局内暴击率，最高 100%。B 为有效暴击伤害。先算局外攻击和局内百分比，再加固定攻击。",
     "M = (1 + 同区总增伤) × 794 ÷ (794 + 剩余防御)。剩余防御 = 敌人原防 × (1 − 减防 − 无视防御) × (1 − 穿透率) − 穿透值。各剩余比例及防御最低为零。公式内百分比用小数。",
     "评分用于同一角色、相同招式和覆盖状态下比较期望伤害。其他相同倍率、抗性、易伤和独立乘区约去。更换技能、轮次、失衡次数或独立倍率不同时，结果不能代表全场 DPS。",
-    "5 号位选择会直接给该方案加入 30% 属性伤害或 24% 穿透率。穿透率和增伤只补填未计入部分。4 号盘的数值已经包含在局外面板中，换盘模拟会先扣除原主属性。"
+    "5 号位选择会直接给该方案加入 30% 属性伤害或 24% 穿透率。穿透率和增伤只补填未计入部分。换盘时保持副词条不动。4 号盘及选择攻防的 5 号盘已含在面板里，模拟会先扣除该主属性。自填档请提前剔除 5 号盘增伤与穿透。分界点表示在当前敌防、穿透值和减防下，扣除 5 号主属性后两种盘打平所需的同区增伤。"
   ];
   if(sun)formulaNotes.push("自动模式下，极昼、星之碑、蜃炎梦火提供 40%、12%、20% 暴击率。荆棘玫瑰加 15% 伤害，按初始防御 1000 / 1800 提供 8% / 16% 暴击率。丽娜和知更鸟按已触发时的快照计算。双辅预设假定丽娜满核心、潜能转防生效且靠近人偶，知更鸟 12 级特殊技和重音节拍生效。请根据装备调整。");
+  if(!sun)formulaNotes.push("常用配队按当前所选的两位队友计算，双方共用。预设默认取核心 F、技能增益已触发、无额外影画和专属音擎加成。丽娜默认已解锁潜能并提供基础共享，珂蕾妲默认潜能生效。按实战调整状态，手填增益与预设相加。队友四件套只选已触发的档位，同名套装只计最高档。"+(wind?"选择配队后自动判断其他风属性队友，清除配队后恢复手动设置。":""));
   const sources=[{label:name+"技能",url:"https://astravoy.net/zh-Hans/zzz/agents/"+id},
     {label:"伤害与防御",url:"https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/"}];
-  if(sun)sources.push({label:"丽娜",url:"https://astravoy.net/zh-Hans/zzz/agents/rina"},{label:"知更鸟",url:"https://astravoy.net/zh-Hans/zzz/agents/robin"},{label:"驱动盘",url:"https://astravoy.net/zh-Hans/zzz/drive-discs"});
+  if(!sun)sources.push({label:"配队参考",url:wind?"https://www.miyoushe.com/sr/article/79549683":"https://astravoy.net/zh-Hans/zzz/team-comps/"+id});
+  for(const k of team.roster)sources.push({label:team.names[k],url:"https://astravoy.net/zh-Hans/zzz/agents/"+k});
+  sources.push({label:"驱动盘",url:"https://astravoy.net/zh-Hans/zzz/drive-discs"},{label:"音擎",url:"https://astravoy.net/zh-Hans/zzz/w-engines"});
   const artVersion=sun?"v5":"v6";
   const art=kind=>"assets/art/"+id+"-"+kind+"-"+artVersion+".webp";
   return {id,name,romanName,version,element,armor,sun,stat,title,el,limit,roman:id.toUpperCase(),type:armor?"锋御":"强攻",
     theme:{...theme,portrait:art("portrait"),thumbnail:art("avatar"),
       portraitFallback:sun?"assets/art/sunbringer-collage-v4.webp":""},
-    defaults:preset(left),alternate:preset(right),conditions,fields,settings,evaluate,increments,compare,
+    defaults:preset(left),alternate:preset(right),conditions,fields,settings,team,evaluate,increments,compare,
     formula,formulaNotes,sources,
     gaugeTitle:armor?"锐暴上限检查":"暴击上限检查",
     summary:(v,s,e)=>[

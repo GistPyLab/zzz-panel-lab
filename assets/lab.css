@@ -186,3 +186,40 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:374px){
  .editor .strips{white-space:normal;line-height:1.35;padding:5px 2px;font-size:10px;overflow-wrap:anywhere}
 }
+
+/* Team presets and live comparisons */
+#team-choice,.team-picker button{border:1px solid #e5bc38;background:#161815;color:#ffda40;font:inherit;font-weight:800;cursor:pointer}
+#team-choice{border-radius:18px;padding:5px 9px;max-width:100%;text-align:center}
+#team-choice.chosen,.team-picker button[aria-pressed=true]{background:#ffcf28;color:#121410}
+#team-choice option{background:#191b18;color:#f4f3eb}
+#team-choice:hover,.team-picker button:hover{border-color:var(--blue);color:#111;background:var(--blue)}
+#team-choice:focus-visible,.team-picker button:focus-visible{outline:2px solid #80e7ee;outline-offset:2px}
+#buff{text-align:center;line-height:1.5;text-wrap:balance}
+.team-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(139px,1fr));gap:6px;margin:0 0 10px}
+.team-picker button{padding:6px 3px;border-radius:6px;font-size:13px}
+#breakdown .applied,#breakdown .disc-summary{color:#164a54;border-bottom:1px dashed #9d9e94;padding:1px 0 6px;gap:3px 7px}
+#breakdown .disc-summary{border:0;border-top:1px dashed #9d9e94;padding:6px 0 0}
+#breakdown .applied span{margin:0 6px 0 0}
+#breakdown .disc-summary b{background:#1f5c61;color:#fff}
+.disc-cross{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 6px;margin:5px 0;padding:6px 0 4px;border-top:1px dashed #888a7c;color:#e2e3dd;font-size:max(11px,calc(12*var(--unit)));line-height:1.55}
+.disc-cross strong{color:#95e2e8;font-variant-numeric:tabular-nums}
+#s-ally:disabled{opacity:1;color:#8de5ee}
+.slot-foot{line-height:1.55}
+@media(min-width:761px) and (max-width:1100px){
+ #team-choice{padding:3px 5px}
+ .disc-cross{font-size:10px}
+ .recommend strong{font-size:clamp(14px,1.6vw,18px)}
+}
+@media(max-width:760px){
+ .team-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .team-picker button{font-size:12px;padding:6px 1px}
+ #team-choice{padding:6px}
+ #team-choice,.squad button{min-height:30px}
+}
+@media(max-width:374px){
+ .configure .config-grid section{padding:9px}
+ .configure .config-grid .field{grid-template-columns:minmax(0,1fr) minmax(0,1.28fr)}
+ .configure .config-grid .field label,.configure .input-wrap select{font-size:11px}
+ #dialog-result{gap:4px;font-size:12px}
+ #done{min-width:64px;padding:7px 5px}
+}

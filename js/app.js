@@ -32,8 +32,10 @@ function fields(){
 function agents(){$("agents").innerHTML=models.map(m=>'<button type="button" class="agent'+(m.id===model.id?' selected':'')+'" data-agent="'+esc(m.id)+'" aria-pressed="'+(m.id===model.id)+'"><span class="agent-thumb">'+(m.theme?.thumbnail?'<img src="'+esc(asset(m.theme.thumbnail))+'" alt="">':esc(m.mark||"✦"))+'</span><span>'+esc(m.name)+'</span></button>').join("");}
 function setArt(id,p){const el=$(id);el.hidden=!p;if(p)el.src=asset(p);else el.removeAttribute("src");}
 function staticUI(){document.body.dataset.role=model.id;document.documentElement.style.setProperty("--orange",model.accent||"#f25525");$("character-name").textContent=model.name;$("roman-name").textContent=model.romanName||model.roman||"";$("roman-code").textContent=model.roman||"";$("tags").innerHTML=[model.element,model.type,"面板评分"].filter(Boolean).map(t=>'<span>'+esc(t)+'</span>').join("");$("marginal-name").textContent=model.name;$("gauge-title").textContent=model.gaugeTitle||"状态检查";$("preset").hidden=!model.sun;
- $("team-btn").textContent=model.sun?"队伍增益 ↗":"共用增益 ↗";
- $("more-btn").textContent=model.sun?"队伍与战斗设置 ↗":"战斗设置 ↗";
+ $("team-choice").hidden=model.sun;
+ $("team-choice").innerHTML=Object.entries(model.team.labels).map(([value,label])=>'<option value="'+esc(value)+'">'+esc(value==="off"?"常用配队 · 未选择":label)+'</option>').join("");
+ $("team-btn").textContent="队伍增益 ↗";
+ $("more-btn").textContent="队伍与战斗设置 ↗";
 setArt("header-art",model.theme?.header);document.querySelector(".masthead").classList.toggle("no-art",!model.theme?.header);setArt("portrait-art",model.theme?.portrait);$("art-mark").hidden=!!model.theme?.portrait;$("art-mark").textContent=model.mark||"✦";window.PanelActiveTheme=model.theme||{};document.dispatchEvent(new CustomEvent("panel-theme-change",{detail:window.PanelActiveTheme}));}
 const metricText=m=>m.text??fmt(m.value,m.digits??1)+(m.unit||"");
 function table(rows,cols){return '<table><thead><tr>'+cols.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr><td><span class="table-symbol" aria-hidden="true">'+esc(r.symbol||"✦")+'</span>'+esc(r.label)+(r.detail?' <span class="sub">'+esc(r.detail)+'</span>':'')+'</td><td class="'+(r.bestA?'best':'')+'">'+esc(r.a)+'</td><td class="'+(r.bestB?'best':'')+'">'+esc(r.b)+'</td></tr>').join("")+'</tbody></table>';}
@@ -45,9 +47,9 @@ function render(){const s=data.s,a=model.evaluate(data.a,s),b=model.evaluate(dat
  updateSummary(a,b);
  renderSlot();
  save();}
-function switchModel(m){if(!m)return;model=m;data=load(m);editGroup="a";slot=model.sun?"five":"four";agents();staticUI();fields();render();}
+function switchModel(m){if(!m)return;model=m;data=load(m);editGroup="a";slot="five";agents();staticUI();fields();render();}
 function updateField(el,finish){const g=el.dataset.group,f=(g==="s"?model.settings:model.fields).find(f=>f.key===el.dataset.key);if(!f||!data[g])return;if(f.type==="select"){if(f.options.some(o=>o.value===el.value))data[g][f.key]=el.value;}else{if(el.value.trim()!==""&&Number.isFinite(el.valueAsNumber))data[g][f.key]=clamp(el.valueAsNumber,f.min,f.max);if(finish)el.value=String(data[g][f.key]);}render();}
-function openDialog(type){$("dialog-result").hidden=true;$("dialog").classList.remove("configure");$("dialog-title").textContent=type==="changes"?"更新日志":"数据与公式 · "+model.name;$("dialog-body").innerHTML=type==="changes"?'<p><b>V0.6.1 / 角色立绘</b></p><p>重绘克拉蕾、希格莉德、赛维里安和佩洛伊斯的立绘。五人共用挽昼的网点背景和剪影排版，切换栏同步使用新头像。</p><p><b>V0.6 / FIVE AGENTS</b></p><p>新增克拉蕾、希格莉德、赛维里安、佩洛伊斯。挽昼支持丽娜和知更鸟增益，新增 5 号位穿透率与属性伤害对比。各角色独立保存方案。旧版 72% 转为同值的自动计算，自定义增益保留手填模式。</p><p><b>V0.5 / TRIPLE BEAT · SNAPSHOT</b></p><p>修正挽昼袖套，新增拉绳、阻尼回收、手机闪光与三人表情变化。</p><p><b>V0.4 / TRIPLE BEAT</b></p><p>按照已确认的参考图重构网页布局，使用原分辨率人物与品牌美术，计算引擎保持独立。新增实际 A/B 词条收益、可编辑共用锐暴参数、紧凑桌面及移动端布局。</p><p>V0.3：导航改造；V0.2：拼贴视觉；V0.1：挽昼面板模型。</p>':'<p class="dialog-formula">'+esc(model.formula)+'</p>'+(model.formulaNotes||[]).map(t=>'<p>'+esc(t)+'</p>').join("")+'<h3>参数说明</h3>'+[...model.fields,...model.settings].map(f=>'<p><b>'+esc(f.label)+'</b>　'+esc(f.help||"")+'</p>').join("")+'<p class="dialog-note">'+esc(model.note)+'</p><h3>资料来源</h3><div class="dialog-links">'+(model.sources||[]).map(r=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">'+esc(r.label)+' ↗</a>').join("")+'</div>';if(!$("dialog").open)$("dialog").showModal();}
+function openDialog(type){$("dialog-result").hidden=true;$("dialog").classList.remove("configure");$("dialog-title").textContent=type==="changes"?"更新日志":"数据与公式 · "+model.name;$("dialog-body").innerHTML=type==="changes"?'<p><b>V0.7.0 / 配队与穿透盘</b></p><p>克拉蕾、希格莉德、赛维里安、佩洛伊斯新增 34 组配队。调整队友潜能、音擎和驱动盘时，A、B 方案同步更新。五名角色默认对比 5 号盘，显示增伤分界点和另一套方案的换盘结论。</p><p><b>V0.6.1 / 角色立绘</b></p><p>重绘克拉蕾、希格莉德、赛维里安和佩洛伊斯的立绘。五人共用挽昼的网点背景和剪影排版，切换栏同步使用新头像。</p><p><b>V0.6 / FIVE AGENTS</b></p><p>新增克拉蕾、希格莉德、赛维里安、佩洛伊斯。挽昼支持丽娜和知更鸟增益，新增 5 号位穿透率与属性伤害对比。各角色独立保存方案。旧版 72% 转为同值的自动计算，自定义增益保留手填模式。</p><p><b>V0.5 / TRIPLE BEAT · SNAPSHOT</b></p><p>修正挽昼袖套，新增拉绳、阻尼回收、手机闪光与三人表情变化。</p><p><b>V0.4 / TRIPLE BEAT</b></p><p>按照已确认的参考图重构网页布局，使用原分辨率人物与品牌美术，计算引擎保持独立。新增实际 A/B 词条收益、可编辑共用锐暴参数、紧凑桌面及移动端布局。</p><p>V0.3：导航改造；V0.2：拼贴视觉；V0.1：挽昼面板模型。</p>':'<p class="dialog-formula">'+esc(model.formula)+'</p>'+(model.formulaNotes||[]).map(t=>'<p>'+esc(t)+'</p>').join("")+'<h3>参数说明</h3>'+[...model.fields,...model.settings].map(f=>'<p><b>'+esc(f.label)+'</b>　'+esc(f.help||"")+'</p>').join("")+'<p class="dialog-note">'+esc(model.note)+'</p><h3>资料来源</h3><div class="dialog-links">'+(model.sources||[]).map(r=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">'+esc(r.label)+' ↗</a>').join("")+'</div>';if(!$("dialog").open)$("dialog").showModal();}
 $("edit-a").addEventListener("click",()=>{setEditor("a");render();});$("edit-b").addEventListener("click",()=>{setEditor("b");render();});$("swap").addEventListener("click",()=>{[data.a,data.b]=[data.b,data.a];fields();render();});$("reset").addEventListener("click",()=>{editGroup="a";data={a:{...model.defaults},b:{...(model.alternate||model.defaults)},s:{...model.conditions}};fields();render();});$("agents").addEventListener("click",e=>{const b=e.target.closest("[data-agent]");if(b)switchModel(models.find(m=>m.id===b.dataset.agent));});document.addEventListener("input",e=>{if(e.target.matches("input[data-group]"))updateField(e.target,false);});document.addEventListener("change",e=>{if(e.target.matches("[data-group][data-key]"))updateField(e.target,true);});document.addEventListener("focusout",e=>{if(e.target.matches("input[data-group]"))updateField(e.target,true);});document.querySelectorAll("[data-dialog]").forEach(b=>b.addEventListener("click",()=>openDialog(b.dataset.dialog)));$("help-btn").addEventListener("click",()=>openDialog("formula"));$("settings-btn").addEventListener("click",()=>config("all"));
 $("header-art").addEventListener("error",()=>{$("header-art").hidden=true;document.querySelector(".masthead").classList.add("no-art");});$("portrait-art").addEventListener("error",()=>{const el=$("portrait-art"),fallback=model.theme?.portraitFallback;if(fallback&&!el.src.endsWith(fallback)){el.src=asset(fallback);return;}el.hidden=true;$("art-mark").hidden=false;});
 /* Advanced conditions */
@@ -61,25 +63,43 @@ function lead(a,b){
  const d=(top/low-1)*100;
  return (d<.005?"<0.01":fmt(d))+"%";
 }
+function buffText(p){
+ const labels={def:"防御",atk:"攻击",rate:"攻击",crit:"暴击",cd:"暴伤",sharp:"锐暴",dmg:"增伤",pen:"穿透",shred:"减防"};
+ return Object.keys(labels).filter(k=>p[k]>0).map(k=>labels[k]+(k==="shred"?" ":" +")+
+   (k==="def"||k==="atk"?Number(p[k].toFixed(1)):percent(p[k]))).join(" · ");
+}
+function pickFive(g){
+ const result=model.compare(data[g],data.s,"five");
+ if(!result.peak||result.error)return "请核对面板";
+ const [elem,pen]=result.rows;
+ if(elem.best&&pen.best)return "两盘持平";
+ return (elem.best?model.el+"伤盘":"穿透盘")+" +"+lead(elem.score,pen.score);
+}
 function updateSummary(a,b){
- const s=data.s,v=data[editGroup],p=a.party;
- const duo=model.sun&&(s.robin!=="off"||s.rina!=="off");
+ const s=data.s,v=data[editGroup],p=a.party,duo=p.active.length>0;
  $("preset").textContent=duo?"清除队友":"丽娜 + 知更鸟";
- $("preset").setAttribute("aria-pressed",String(!!duo));
+ $("preset").setAttribute("aria-pressed",String(duo));
+ if(!model.sun){
+   $("team-choice").value=s.squad;
+   $("team-choice").classList.toggle("chosen",duo);
+   if(model.id==="severian"){
+     const ally=$("s-ally");
+     ally.disabled=duo;
+     ally.value=duo?(p.windAlly?"on":"off"):s.ally;
+     ally.closest(".field").querySelector(".field-name").textContent=duo?"风队友 · 自动":"其他风队友";
+   }
+ }
  $("gear-btn").textContent="方案 "+editGroup.toUpperCase()+" · "+(model.sun?({monument:"星之碑",rose:"荆棘玫瑰",none:"自定义"})[v.set]+" / ":"")+"补充 ↗";
- const names=model.sun?[s.rina!=="off"?"丽娜":"",s.robin!=="off"?"知更鸟":""].filter(Boolean).join(" + "):"";
- const summary=duo?("防御 +"+Number(p.def.toFixed(1))+" · 穿透 +"+percent(p.pen)):
-    (model.sun?(s.critSource==="manual"?"手填暴击 +"+percent(s.extraCrit):"双辅未开启"):
-      (model.armor?"锐暴上限 200%":"暴击上限 100%"));
- $("buff").textContent=summary;
- $("buff").title=names;
+ $("buff").textContent=duo?(buffText(p)||"暂无额外面板增益"):(model.sun?"双辅未开启":"选择队友后，A / B 同步更新");
+ $("buff").title=p.name;
  $("method").textContent=model.sun?(s.critSource==="manual"?"手填暴击 +"+percent(s.extraCrit):"自动暴击")+(s.critMode==="raw"?" · 原始暴击率":" · 已含转化"):model.armor?(s.critMode==="raw"?"原始暴击率":"已含暴伤转化"):"当前生效状态";
-
  $("live-result").textContent=$("winner").textContent+" "+$("lead").textContent;
  const foot=$("breakdown");
  if(foot){
    const f=(e,g)=>'<div><b>'+g+'</b><span>'+model.title+' '+fmt(e.power,1)+'</span><span>暴击 '+percent(e.total)+'</span><span>'+ (model.armor?"锐暴 ":"暴伤 ")+percent(e.critBonus)+'</span><span>增伤 '+percent(e.dmg)+'</span><span>穿透率 '+percent(e.pen)+'</span><span>剩余防御 '+fmt(e.residual,1)+'</span></div>';
-   foot.innerHTML=(model.sun?'<p>'+esc(names||"双辅未开启")+'　防御 +'+fmt(p.def,1)+'　穿透率 +'+percent(p.pen)+'　增伤 +'+percent(p.dmg+(s.robin==="off"?0:({off:0,shield:0,one:8.5,two:17})[s.birdGear]))+'</p>':"")+f(a,"A")+f(b,"B");
+   const details=p.sources.map(x=>'<span>'+esc(x.source)+'　'+esc(buffText(x.values))+'</span>').join("");
+   foot.innerHTML=(details?'<div class="applied">'+details+'</div>':"")+f(a,"A")+f(b,"B")+
+     '<div class="disc-summary"><b>5 号位</b><span>A　'+esc(pickFive("a"))+'</span><span>B　'+esc(pickFive("b"))+'</span></div>';
  }
 }
 function renderSlot(){
@@ -92,34 +112,66 @@ function renderSlot(){
  const diff=lead(rank[0].score,rank[1].score);
  const bars=rows.map(r=>'<div class="slot-row'+(r.best?'':' secondary')+'"><div><strong>'+esc(r.label)+'</strong><small>'+esc(r.detail)+'</small></div><div class="slot-track"><div class="slot-fill" style="width:'+r.relative+'%"></div></div><b>'+fmt(r.score,1)+'</b></div>').join("");
  const title=rank[1].best?"持平":rank[0].label.split(' ')[0];
- const hint=five?"敌防 "+Number(s.enemyDef.toFixed(1))+" · 仅替换 5 号位主属性，其余词条不变。":"已扣除所选 4 号主属性，按相同副词条模拟。";
- $("advice").innerHTML='<div class="slot-content"><div class="slot-bars">'+bars+'</div><div class="recommend"><small>方案 '+g+' 优选</small><strong>'+esc(title)+'</strong><span>'+esc(rank[1].best?"相同期望":diff==="—"?"—":"+"+diff)+'</span></div></div><p class="slot-foot">'+hint+(five?' <button type="button" id="enemy-edit">调整敌防 ↗</button>':' 领先幅度相对次优。')+'</p>';
+ let detail="",hint="已扣除所选 4 号主属性，按相同副词条模拟。领先幅度相对次优。";
+ if(five){
+   const other=editGroup==="a"?"b":"a";
+   const cross=result.threshold===null?"穿透不再降低防御":result.threshold<0?"当前穿透盘始终领先":
+     "超过 "+percent(result.threshold)+" 时穿透盘领先";
+   detail='<div class="disc-cross"><span>盘外增伤 '+percent(result.outside)+'，'+cross+'。</span><strong>'+other.toUpperCase()+' · '+esc(pickFive(other))+'</strong></div>';
+   hint="敌防 "+Number(s.enemyDef.toFixed(1))+" · 保持副词条相同"+
+      (data[editGroup].five==="other"?"，自填时请先扣除原盘增伤和穿透。":data[editGroup].five==="main"?"，已扣除原盘"+model.title+"。":"。")+
+      ' <button type="button" id="enemy-edit">调整敌防 ↗</button>';
+ }
+ $("advice").innerHTML='<div class="slot-content"><div class="slot-bars">'+bars+'</div><div class="recommend"><small>方案 '+g+' 优选</small><strong>'+esc(title)+'</strong><span>'+esc(rank[1].best?"相同期望":diff==="—"?"—":"+"+diff)+'</span></div></div>'+detail+'<p class="slot-foot">'+hint+'</p>';
+}
+function squadPicker(){
+ const choices=Object.entries(model.team.labels).map(([key,label])=>
+   '<button type="button" data-squad="'+esc(key)+'" aria-pressed="'+(key===data.s.squad)+'">'+esc(label)+'</button>').join("");
+ return '<div class="team-picker" role="group" aria-label="常用配队">'+choices+'</div>';
 }
 function config(which){
  const gear=which==="gear",g=gear?editGroup:"s";
- let entries=(gear?model.fields:model.settings).filter(x=>x.group);
+ const selected=model.sun?model.team.roster:model.team.members(data.s);
+ const entries=(gear?model.fields:model.settings).filter(x=>x.group&&x.key!=="squad"&&(!x.member||selected.includes(x.member)));
  const groups=[...new Set(entries.map(f=>f.group))];
- const first=which==="team"?(model.sun?"丽娜":"队伍与其他增益"):which==="enemy"?"敌人与穿透":null;
- const order=first?[first,...(first==="丽娜"?["知更鸟"]:[])]:[];
+ const order=[...(which==="enemy"?["敌人与穿透"]:[]),...selected.map(k=>model.team.names[k]),"队伍与其他增益"];
  const priority=x=>order.includes(x)?order.indexOf(x):order.length;
  groups.sort((a,b)=>priority(a)-priority(b));
  const title=gear?"方案 "+g.toUpperCase()+" · 装备补充":"队伍与战斗设置";
  $("dialog-title").textContent=model.name+" / "+title;
  $("dialog").classList.add("configure");
  $("dialog-result").hidden=false;
- $("dialog-body").innerHTML='<div id="breakdown"></div><p class="hint">'+(gear?'此处只影响方案 '+g.toUpperCase()+'。排除 5 号位、套装及共用条件已计入的数值。':'以下设置对 A、B 同时生效。只计入当前招式生效的增益，修改后自动保存。')+'</p><div class="config-grid">'+groups.map(label=>{
+ const hint=gear?'此处只影响方案 '+g.toUpperCase()+'。排除 5 号位、套装及共用条件已计入的数值。':
+   'A、B 共用以下状态。请按出招时的实际增益选择，手填项会额外叠加。'+
+   (!model.sun?'专武和队友套装默认关闭，同名套装取最高值。'+(selected.length?'':'选择一组队友即可调整详细参数。'):'');
+ const hints={
+   ...model.team.hints,
+   "敌人与穿透":"953 为示例敌防。按 60 级攻击方计算，减防和无视防御加算，与穿透率乘算。",
+   "技能与面板":model.sun?"自动计算极昼、音擎与套装的暴击率。手填模式不重复计入自动暴击。基础防御仅用于词条和换盘估算。":"基础攻防填角色和音擎白值之和，仅用于词条和换盘估算。",
+   "队伍与其他增益":"只补充未被开关计入的加成。增伤仅限同一乘区，失衡易伤和其他共同倍率在对比中约去。",
+   "装备补充":"穿透值填固定数值。额外穿透率不含 5 号位，额外增伤不含已选效果。"
+ };
+ $("dialog-body").innerHTML=(!gear&&!model.sun?squadPicker():"")+'<div id="breakdown"></div><p class="hint">'+hint+'</p><div class="config-grid">'+groups.map(label=>{
    const members=entries.filter(f=>f.group===label);
-   return '<section><h3>'+esc(label)+'</h3>'+members.map(f=>fieldHTML(f,g,data[g][f.key])).join("")+'<p>'+esc(({
-     "丽娜":"核心 F，穿透率填局外值。人偶离场请关闭共享。近人偶按 10 米内计算。",
-     "知更鸟":"最多计 26,000 生命。此组仅在协奏开启时计入。12 级特殊技提供 800 / 1,000 防御。",
-     "敌人与穿透":"953 为示例敌防。按 60 级攻击方计算，减防和无视防御加算，与穿透率乘算。",
-     "技能与面板":model.sun?"自动计算极昼、音擎与套装的暴击率。手填模式不重复计入自动暴击。基础防御仅用于词条和换盘估算。":"基础攻防填角色和音擎白值之和，仅用于词条和换盘估算。",
-     "队伍与其他增益":"只补充未被开关计入的加成。增伤仅限同一乘区。",
-     "装备补充":"穿透值填固定数值。额外穿透率不含 5 号位，额外增伤不含已选效果。"
-   })[label])+'</p></section>';
+   return '<section><h3>'+esc(label)+'</h3>'+members.map(f=>fieldHTML(f,g,data[g][f.key])).join("")+'<p>'+esc(hints[label])+'</p></section>';
  }).join("")+'</div>';
- render();$("dialog").showModal();$("dialog").scrollTop=0;
+ render();
+ if(!$("dialog").open)$("dialog").showModal();
+ $("dialog").scrollTop=0;
 }
+function setSquad(value){
+ if(model.sun||!(value==="off"||model.team.list.includes(value)))return;
+ data.s.squad=value;
+ if($("dialog").open){
+   config("team");
+   $("dialog-body").querySelector('[data-squad][aria-pressed="true"]').focus({preventScroll:true});
+ }else render();
+}
+$("team-choice").onchange=e=>setSquad(e.target.value);
+$("dialog-body").addEventListener("click",e=>{
+ const b=e.target.closest("[data-squad]");
+ if(b)setSquad(b.dataset.squad);
+});
 for(const k of ["a","b"])$("quick-"+k).onclick=()=>{setEditor(k);render();};
 $("done").onclick=()=>$("dialog").close();
 $("team-btn").onclick=()=>config("team");
