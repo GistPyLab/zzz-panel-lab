@@ -2,7 +2,7 @@
 
 绝区零角色面板评分工作台。纯静态站点，无后端、无第三方依赖。
 
-## V0.6.0 五角色配装对比
+## V0.6.1 五角色配装对比
 
 [打开 ZZZ Panel Lab](https://gistpylab.github.io/zzz-panel-lab/)
 
@@ -18,7 +18,7 @@
 ### 资料和插图
 
 技能说明参考 [AstraVoy](https://astravoy.net/zh-Hans/zzz/agents)及[战斗机制](https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/)。详细参数见各角色的公式说明。
-新增角色插图来自游戏公开图鉴素材，角色及游戏美术版权归原权利人。出处为[克拉蕾](https://wikiwiki.jp/zenless/クラレッタ)、[希格莉德](https://www.prydwen.gg/zenless/characters/sigrid)、[赛维里安](https://zzz.gachabase.net/agents/1631/severian/release?lang=chs)、[佩洛伊斯](https://gamewith.jp/zenless/559151)。本站为非官方同人计算工具。
+五名角色均使用本站重绘的透明立绘和独立头像。挽昼沿用 V0.5 的原图，其余四张为 V0.6.1 新绘。角色及游戏美术版权归原权利人。造型参考[克拉蕾](https://wikiwiki.jp/zenless/クラレッタ)、[希格莉德](https://www.prydwen.gg/zenless/characters/sigrid)、[赛维里安](https://zzz.gachabase.net/agents/1631/severian/release?lang=chs)、[佩洛伊斯](https://gamewith.jp/zenless/559151)。服装和武器细节另参考 Prydwen 的[赛维里安](https://www.prydwen.gg/zenless/characters/severian)和[佩洛伊斯](https://www.prydwen.gg/zenless/characters/pyrois)图鉴。本站为非官方同人计算工具。
 
 <details><summary>早期版本记录</summary>
 

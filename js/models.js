@@ -196,9 +196,10 @@ function model([id,name,romanName,element,version,base,left,right]){
   const sources=[{label:name+"技能",url:"https://astravoy.net/zh-Hans/zzz/agents/"+id},
     {label:"伤害与防御",url:"https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/"}];
   if(sun)sources.push({label:"丽娜",url:"https://astravoy.net/zh-Hans/zzz/agents/rina"},{label:"知更鸟",url:"https://astravoy.net/zh-Hans/zzz/agents/robin"},{label:"驱动盘",url:"https://astravoy.net/zh-Hans/zzz/drive-discs"});
-  const portrait=sun?"assets/art/sunbringer-portrait-v5.webp":"assets/art/"+id+".jpg";
+  const artVersion=sun?"v5":"v6";
+  const art=kind=>"assets/art/"+id+"-"+kind+"-"+artVersion+".webp";
   return {id,name,romanName,version,element,armor,sun,stat,title,el,limit,roman:id.toUpperCase(),type:armor?"锋御":"强攻",
-    theme:{...theme,portrait,thumbnail:sun?"assets/art/sunbringer-avatar-v5.webp":portrait,
+    theme:{...theme,portrait:art("portrait"),thumbnail:art("avatar"),
       portraitFallback:sun?"assets/art/sunbringer-collage-v4.webp":""},
     defaults:preset(left),alternate:preset(right),conditions,fields,settings,evaluate,increments,compare,
     formula,formulaNotes,sources,

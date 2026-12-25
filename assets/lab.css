@@ -6,21 +6,13 @@
 .agent:hover{border-color:var(--blue)}
 .agent.selected{background:#ffcf28 var(--paper);background-blend-mode:multiply;color:#171717}
 .agent.selected:after{background:#111;color:#ffcf28;top:3px;right:3px;font-size:11px;width:15px;height:15px;line-height:15px}
-.agent[data-agent=sigrid] img{transform-origin:38% 15%;transform:scale(3.6)}
-.agent[data-agent=claret] img{transform-origin:51% 14%;transform:scale(1.85)}
-.agent[data-agent=pyrois] img{transform-origin:37% 6%;transform:scale(1.32)}
 .agent-dock .dock-label{font-size:calc(16*var(--unit));min-width:auto;padding:8px 12px}
 body:not([data-role=sunbringer]) .name-paper h1{font-size:calc(50*var(--unit))}
 body:not([data-role=sunbringer]) .name-eng span:last-child{font-size:calc(11*var(--unit));letter-spacing:.06em}
-body:not([data-role=sunbringer]) .character-art{top:1%;left:.8%;width:25%;height:calc(617*var(--unit));isolation:isolate;transform:rotate(-2deg);filter:drop-shadow(4px 5px #070707)}
-body[data-role=claret]{--tone:#f25665;--zoom:1.14;--pos:50%}
-body[data-role=sigrid]{--tone:#80cfff;--zoom:1.95;--pos:34%;--ty:39%}
-body[data-role=severian]{--tone:#71dfca;--zoom:1.035;--pos:52%}
-body[data-role=pyrois]{--tone:#bf97ff;--zoom:1.05;--pos:39%}
-body:not([data-role=sunbringer]) .character-art:before{content:"";position:absolute;top:1%;left:0;width:100%;height:95%;background:radial-gradient(#121314 1px,transparent 1.5px) 0 0/6px 6px,var(--tone);z-index:-1;clip-path:polygon(0 0,83% 1%,100% 12%,90% 51%,96% 69%,82% 100%,26% 96%,2% 100%,6% 70%,0 66%)}
-body:not([data-role=sunbringer]) .character-art .print{position:absolute;left:3%;top:4%;width:94%;height:87%;overflow:hidden;background:#f3f1e7 var(--paper);clip-path:polygon(1% 3%,24% 0,56% 2%,92% 1%,100% 12%,95% 15%,100% 16%,99% 51%,96% 72%,98% 94%,80% 92%,53% 100%,33% 97%,0 99%,2% 55%,0 53%);transform:rotate(3deg)}
-body:not([data-role=sunbringer]) .character-art img{width:100%;height:100%;object-fit:cover;object-position:var(--pos) center;transform:scale(var(--zoom));transform-origin:var(--pos) var(--ty,12%);mix-blend-mode:multiply}
-body:not([data-role=sunbringer]) .character-art:after{content:attr(data-caption);position:absolute;bottom:10%;left:1%;color:#111;letter-spacing:-1px;background:var(--tone);padding:2px 12px;box-shadow:5px 5px #101111;font-weight:1000;font-style:italic;font-size:calc(34*var(--unit));transform:rotate(-6deg)}
+body[data-role=claret]{--tone:#f25665}
+body[data-role=sigrid]{--tone:#80cfff}
+body[data-role=severian]{--tone:#71dfca}
+body[data-role=pyrois]{--tone:#bf97ff}
 .formula-paper{font-size:calc(24*var(--unit))}
 .editor .field{min-height:calc(33*var(--unit))}
 .editor .input-wrap select,.conditions .input-wrap select{font-size:max(11px,calc(13*var(--unit)))}
@@ -96,9 +88,7 @@ body:has(dialog[open]){overflow:hidden}
  .agent>*{transform:none}
  .agent .agent-thumb{height:35px;width:40px}
  .board{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}
- .character-art,.character-art:has(img[src*="portrait-v5"]){width:46%;top:0;max-width:284px}
- body:not([data-role=sunbringer]) .character-art{width:44%;height:min(78vw,408px);top:6px;left:2%}
- body:not([data-role=sunbringer]) .character-art:after{font-size:clamp(16px,5.2vw,27px);padding:2px 6px}
+ .character-art{width:46%;top:0;max-width:284px}
  body:not([data-role=sunbringer]) .name-paper h1{font-size:clamp(27px,7.8vw,42px);letter-spacing:-1px}
  .name-eng span:last-child{display:none}
  .identity{grid-row:1;min-height:98px}
@@ -153,11 +143,6 @@ body:has(dialog[open]){overflow:hidden}
  .phone-flash{height:calc(100*var(--unit))}
  @media(max-width:760px){.selfie-scene{width:clamp(189px,41.5vw,298px)}}
 }
-body[data-role=sigrid]{--zoom:1.79;--ty:9%;--pos:35%}
-body[data-role=severian] .character-art .print{top:9%;height:72%;background-color:#fff}
-body[data-role=severian] .character-art:after{bottom:17%}
-body[data-role=severian] .character-art:before{height:89%}
-body[data-role=severian] .character-art img{object-position:55% 50%}
 .character-art .print{line-height:0}
 #breakdown span{margin:0 6px}
 #breakdown div{gap:3px 0}
@@ -192,13 +177,10 @@ body[data-role=severian] .character-art img{object-position:55% 50%}
  .rail>:nth-child(2) svg,.rail>:nth-child(3) svg{display:none}
  .agent-thumb{margin:0 0 3px}
  .agent{gap:0}
- .agent[data-agent=sigrid] img{transform-origin:35% 8%}
- .agent[data-agent=claret] img{transform-origin:51% 4%}
  .name-eng{margin-left:4px}
  .squad>*{margin:0 3px}
  .squad button{padding:5px 7px}
  .strips{white-space:nowrap}
- body:not([data-role=sunbringer]) .character-art{height:min(83vw,433px)}
 }
 @media(min-width:520px) and (max-width:760px){.selfie-scene{left:auto;right:calc(50% - 9px - clamp(189px,41.5vw,298px))}}
 @media(max-width:374px){
