@@ -187,9 +187,10 @@ function make(id,romanName,element,version,baseImpact,baseAtk){
     const direct=(power*skill[2]/100+(bird&&s.action==="ex"?1.4*combatHP:0))*times(dmg)*critFactor(crit,cd,false)
       *mitigation*times(-s.resist+(gun||coffin?15:0))*times(windExposure)/10000;
     const values={hp,defense,cap,shield,daze,stun,critGift,direct,gain,energy};
-    const rows=keys.map(key=>({key,value:values[key],label:key==="critGift"&&armor?"队友锐暴":title[key],unit:units[key]||""}));
+    // A gain of 20% represents 120% of the same lead's original damage.
+    const rows=keys.map(key=>({key,value:values[key],basis:key==="gain"?100+values[key]:values[key],label:key==="critGift"&&armor?"队友锐暴":title[key],unit:units[key]||""}));
     const currentRow=rows.find(r=>r.key===s.metric)||rows[0];
-    return {...values,score:currentRow.value,unit:currentRow.unit,current:currentRow.label,rows,party,ally,armor,leadName,
+    return {...values,score:currentRow.value,basis:currentRow.basis,unit:currentRow.unit,current:currentRow.label,rows,party,ally,armor,leadName,
       leadDefense,crit,impact,power,cd,dmg,pen,mitigation,stunBonus,extension,dazeBonus,stacks,ticks,normCrit,
       point,steps,dmgGift,cdGift,exposure:match?windExposure:0,skill,linked};
   }
@@ -205,6 +206,7 @@ function make(id,romanName,element,version,baseImpact,baseAtk){
   }
   function notes(s,e,b=e){
     const duo=(f,u)=>f(e)+(f(e)===f(b)?"":" / "+f(b))+u;
+    if(s.metric==="gain")return "保留另一位队友。增幅相差 "+Math.abs(e.gain-b.gain).toFixed(2)+" 个百分点，领先幅度按"+e.leadName+"同一招式的总伤害计算。";
     if(bird)return "初始生命 26,000 加防满档，护盾继续成长。"+e.leadName+"的增幅按"+(s.song==="beat"?"重音节拍":s.song==="normal"?"常规协奏":"无加防")+"计算。回能时间只计自回。";
     const stun="失衡延长 "+duo(z=>z.extension," 秒")+"。";
     if(n)return "技术鸿沟每层提高 3 个百分点，"+stun+(e.skill[3]?"初始暴击超过 50% 提升本招失衡值。":"本招不享受暴击转失衡。");
@@ -226,12 +228,13 @@ function make(id,romanName,element,version,baseImpact,baseAtk){
         ("回能 "+fmt(e.energy,2)+"/秒"+(bird?" · "+e.steps+" 档":"")):
         s.metric==="direct"?(bird?"加防 "+fmt(e.defense):"失衡 "+fmt(e.daze)):
         "直伤 "+e.direct.toFixed(2)+" 万";
-      return {key,score:e.score,unit:e.unit,label:discLabel(key),detail,values:e,selected:key===v[slot]};
+      return {key,score:e.score,basis:e.basis,unit:e.unit,label:discLabel(key),detail,values:e,selected:key===v[slot]};
     });
     const peak=Math.max(...rows.map(r=>r.score));
+    const bestBasis=Math.max(...rows.map(r=>r.basis));
     for(const r of rows){
       r.best=peak-r.score<1e-7;
-      r.relative=peak>0?100*r.score/peak:0;
+      r.relative=peak>0?100*r.basis/bestBasis:0;
     }
     const label=rows.every(r=>r.best)?"持平":rows.filter(r=>r.best).map(r=>disc[r.key][0]).join(" / ");
     const cross=rows.every(r=>r.best)&&s.metric!=="direct"?
@@ -267,7 +270,7 @@ function make(id,romanName,element,version,baseImpact,baseAtk){
       n?"技术鸿沟每 0.5 秒最多叠 1 层，最多 10 层，每层提高 3 个百分点失衡易伤。任意层数延长失衡 2 秒。弹幕期间额外能力提供 870 攻击和全队 20% 增伤。":
         "浸染、净化或风化刷新后的对应属性和风属性吃到暴伤，常规上限 40%，锋御锐暴伤害上限 20%。风化的额外直伤加成只单列洛克茜提供的 8%，省略风化本身的共同系数。额外能力提供本人 80% 增伤、目标 30 个百分点失衡易伤与 2 秒延长。延长效果不叠加。"
     ]),
-    "主力增幅以同一位主力、同一个第三人、相同出手时机为基准，只移除当前角色提供的增益。普通暴击期望为 1 + 暴击率 × 暴伤。锋御按防御力与两次独立锐暴期望相乘，暴击率分别取前 100% 及后 100%。同区增伤加算。失衡期间按最终易伤与原易伤之比计，延长秒数不折算为伤害。",
+    "主力增幅以同一位主力、同一个第三人、相同出手时机为基准，只移除当前角色提供的增益。普通暴击期望为 1 + 暴击率 × 暴伤。锋御按防御力与两次独立锐暴期望相乘，暴击率分别取前 100% 及后 100%。同区增伤加算。失衡期间按最终易伤与原易伤之比计，延长秒数不折算为伤害。选择主力增幅时，领先幅度、换盘建议和副词条收益均按实际期望之比计算。例如增幅从 20% 到 26%，相差 6 个百分点，伤害提高 5%。",
     "本人直伤按同招式、未失衡、无额外减伤的命中期望估算，单位为万。每次用攻击 × 技能倍率"+(bird?"，震律齐鸣另加局内最大生命的 140%":"")+"，再乘暴击期望、增伤、防御和抗性区。防御倍率 = 794 ÷ (794 + 剩余防御)。",
     "换盘只改变一块满级 S 盘主属性，固定副词条、套装与当前触发状态。输入已穿盘的完整局外面板。元素伤害、穿透率由 5 号位另加，回能盘增加 0.72/秒。冲击按白值 "+baseImpact+" 换算。"+(bird?"生命按白值 8,754 换算。":"")+"游戏面板取整可能使临界档位相差一点。"
   ];

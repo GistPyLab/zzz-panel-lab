@@ -132,3 +132,15 @@ test("Main stats are removed exactly once and zero-valued ties remain defined",(
   near(fire.direct/pen.direct,(100+fire.dmg)/(100+pen.dmg)*fire.mitigation/pen.mitigation);
   assert.ok(N.compare({...N.defaults,crit:2},N.conditions,"four").error);
 });
+
+test("Lead comparisons use total expected damage, including the unchanged part",()=>{
+  const s={...B.conditions,metric:"gain",leadDmg:0,squad:"off"};
+  const a=B.evaluate({...B.defaults,hp:16000},s);
+  const b=B.evaluate({...B.defaults,hp:16000,set:"rabbit1"},s);
+  near(a.gain,20);near(b.gain,26);
+  near(b.basis/a.basis,1.05);
+  near(b.rows.find(row=>row.key==="gain").basis,126);
+  const results=B.compare(B.defaults,s,"six").rows;
+  const hp=results.find(r=>r.key==="hp"),er=results.find(r=>r.key==="er");
+  near(er.relative,100*(100+er.score)/(100+hp.score));
+});

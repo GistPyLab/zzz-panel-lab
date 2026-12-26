@@ -48,11 +48,13 @@ function staticUI(){
 setArt("header-art",model.theme?.header);document.querySelector(".masthead").classList.toggle("no-art",!model.theme?.header);setArt("portrait-art",model.theme?.portrait);$("art-mark").hidden=!!model.theme?.portrait;$("art-mark").textContent=model.mark||"✦";window.PanelActiveTheme=model.theme||{};document.dispatchEvent(new CustomEvent("panel-theme-change",{detail:window.PanelActiveTheme}));}
 const metricText=m=>m.text??fmt(m.value,m.digits??1)+(m.unit||"");
 function table(rows,cols){return '<table><thead><tr>'+cols.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr><td><span class="table-symbol" aria-hidden="true">'+esc(r.symbol||"✦")+'</span>'+esc(r.label)+(r.detail?' <span class="sub">'+esc(r.detail)+'</span>':'')+'</td><td class="'+(r.bestA?'best':'')+'">'+esc(r.a)+'</td><td class="'+(r.bestB?'best':'')+'">'+esc(r.b)+'</td></tr>').join("")+'</tbody></table>';}
+const scoreBasis=e=>e.basis??e.score;
 function outcomeTable(a,b,s){
  const columns=["对比项目","方案 A","方案 B","领先"];
  const body=a.rows.map((r,i)=>{
    const x=r.value,y=b.rows[i].value,tied=Math.abs(x-y)<1e-8;
-   const diff=tied?(x===0&&!model.support?"—":"持平"):(x>y?"A ":"B ")+(Math.min(x,y)>0?lead(x,y):"领先");
+   const lhs=r.basis??x,rhs=b.rows[i].basis??y;
+   const diff=tied?(x===0&&!model.support?"—":"持平"):(x>y?"A ":"B ")+(Math.min(lhs,rhs)>0?lead(lhs,rhs):"领先");
    const cell=n=>'<td class="'+(!tied&&n===Math.max(x,y)?'best':'')+'">'+fmt(n,r.key==="direct"&&!model.support?0:2)+r.unit+'</td>';
    return '<tr'+(s.metric===r.key?' class="active-metric"':'')+'><th scope="row"><button type="button" data-metric="'+r.key+'" aria-pressed="'+(s.metric===r.key)+'">'+esc(r.label)+'</button></th>'+cell(x)+cell(y)+'<td class="metric-diff">'+esc(diff)+'</td></tr>';
  }).join("");
@@ -64,12 +66,13 @@ $("gauges").addEventListener("click",e=>{
  $("s-metric").value=btn.dataset.metric;updateField($("s-metric"),true);
  $("gauges").querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 });
-function render(){const s=data.s,a=model.evaluate(data.a,s),b=model.evaluate(data.b,s),eq=Math.abs(a.score-b.score)<1e-8,win=a.score>=b.score?"A":"B",min=Math.min(a.score,b.score),max=Math.max(a.score,b.score);$("score-a").textContent=fmt(a.score);$("score-b").textContent=fmt(b.score);$("winner").textContent=eq?"两套方案持平":"方案 "+win+" 相对更优";$("lead").textContent=eq?"0.00%":min>0?"+"+lead(max,min):"—";$("lead-note").textContent=min>0?"同一招式下的期望差距 · 非全队 DPS":"低分方案为零，无法计算相对提升";if(multi()){
+function render(){const s=data.s,a=model.evaluate(data.a,s),b=model.evaluate(data.b,s),eq=Math.abs(a.score-b.score)<1e-8,win=a.score>=b.score?"A":"B",min=Math.min(scoreBasis(a),scoreBasis(b)),max=Math.max(scoreBasis(a),scoreBasis(b));$("score-a").textContent=fmt(a.score);$("score-b").textContent=fmt(b.score);$("winner").textContent=eq?"两套方案持平":"方案 "+win+" 相对更优";$("lead").textContent=eq?"0.00%":min>0?"+"+lead(max,min):"—";$("lead-note").textContent=min>0?"同一招式下的期望差距 · 非全队 DPS":"低分方案为零，无法计算相对提升";if(multi()){
    $("score-title").textContent=a.current+"对比";
    for(const [k,e] of [["a",a],["b",b]])$("score-"+k).textContent=fmt(e.score)+e.unit;
    if(model.support){
-     const memo={daze:"同招式、同目标 · 单次失衡值",gain:a.leadName+"同招式增幅 · 保留另一位队友",stun:"失衡时的总倍率 · 不含延长时长",defense:"守护咏叹 · 只看初始生命和节拍",hp:"完整局外生命 · 加防门槛 26,000",shield:"从空盾开始 · 每位队友单独结算",cap:"每人独立累计 · 最高 60 秒",direct:"同一招式直伤期望 · 未失衡",energy:"每秒自动回复 · 不含命中产能",critGift:a.leadName+" · 对应属性增益"};
+     const memo={daze:"同招式、同目标 · 单次失衡值",gain:a.leadName+"同招式伤害对比 · 增幅差 "+fmt(Math.abs(a.gain-b.gain))+" 个百分点",stun:"失衡时的总倍率 · 不含延长时长",defense:"守护咏叹 · 只看初始生命和节拍",hp:"完整局外生命 · 加防门槛 26,000",shield:"从空盾开始 · 每位队友单独结算",cap:"每人独立累计 · 最高 60 秒",direct:"同一招式直伤期望 · 未失衡",energy:"每秒自动回复 · 不含命中产能",critGift:a.leadName+" · 对应属性增益"};
      $("lead-note").textContent=memo[s.metric];
+     if(s.metric==="gain"&&!eq)$("winner").textContent="方案 "+win+" · 主力伤害";
      if(min===0&&!eq)$("lead").textContent="差 "+fmt(max)+a.unit;
    }else{
    $("lead-note").textContent=s.metric==="buildup"?"同一招式相对基础积蓄的百分比":s.metric==="direct"?"100% 倍率 · 非暴击":a.current.includes("参照")?"假设结算 · 当前配队不直接触发":"单次结算期望 · 不计全队循环";
@@ -81,7 +84,8 @@ function render(){const s=data.s,a=model.evaluate(data.a,s),b=model.evaluate(dat
  const summary=model.summary||model.metrics,ma=summary(data.a,s,a),mb=summary(data.b,s,b);$("metrics").innerHTML=table(ma.map((m,i)=>({label:m.label,symbol:m.symbol,a:metricText(m),b:metricText(mb[i])})),["属性","方案 A","方案 B"]);
  if(multi()){$("gauges").innerHTML=outcomeTable(a,b,s);}
  else if(model.gauge){const ga=model.gauge(data.a,s,a),gb=model.gauge(data.b,s,b),overflow=ga.overflow>0||gb.overflow>0;$("gauges").innerHTML='<div class="gauge-scale"><span></span><div class="tick-track"><span>0%<small>局内</small></span><span>'+esc(ga.mid??ga.max/2)+'%<small>'+(model.armor?'首次满暴':'中点')+'</small></span><span>'+esc(ga.max)+'%<small>上限</small></span></div></div>'+[["A",ga],["B",gb]].map(([g,v])=>'<div class="gauge-row"><div class="gauge-label"><b>方案 '+g+'</b><span>'+fmt(v.value,1)+'%</span></div><div class="gauge-track" role="meter" aria-label="方案 '+g+' '+esc(v.label)+'" aria-valuemin="0" aria-valuemax="'+v.max+'" aria-valuenow="'+clamp(v.value,0,v.max)+'"><div class="gauge-fill" style="width:'+clamp(v.value/v.max*100,0,100)+'%"></div><i></i><i></i></div></div>').join("")+'<div class="gauge-status'+(overflow?' warn':'')+'"><b>'+(overflow?'!':'✓')+'</b><span>'+(overflow?'超过 '+ga.max+'% 的部分无额外收益。':'两套方案均未溢出'+(model.armor?'锐暴':'暴击')+'上限。')+'</span></div><p class="gauge-detail">A '+esc(ga.message)+'　·　B '+esc(gb.message)+'</p>' ;}else{$("gauges").innerHTML='<p>该角色暂无专用状态检查。</p>';}
- const inc=(model.increments||[]).map(i=>({label:i.label,symbol:i.symbol,detail:i.detail,a:a.score>0?(model.evaluate(i.apply(data.a,s),s).score/a.score-1)*100:null,b:b.score>0?(model.evaluate(i.apply(data.b,s),s).score/b.score-1)*100:null}));const maxA=Math.max(...inc.map(i=>i.a??-Infinity)),maxB=Math.max(...inc.map(i=>i.b??-Infinity));const pc=n=>n===null?"—":(n>=0?"+":"")+fmt(n)+"%";$("marginals").innerHTML=table(inc.map(i=>({label:i.label,symbol:i.symbol,detail:i.detail,a:pc(i.a),b:pc(i.b),bestA:i.a!==null&&i.a===maxA&&maxA>0,bestB:i.b!==null&&i.b===maxB&&maxB>0})),["副词条（单次）","方案 A 收益","方案 B 收益"]);
+ const benefit=(i,v,e)=>scoreBasis(e)>0?(scoreBasis(model.evaluate(i.apply(v,s),s))/scoreBasis(e)-1)*100:null;
+ const inc=(model.increments||[]).map(i=>({label:i.label,symbol:i.symbol,detail:i.detail,a:benefit(i,data.a,a),b:benefit(i,data.b,b)}));const maxA=Math.max(...inc.map(i=>i.a??-Infinity)),maxB=Math.max(...inc.map(i=>i.b??-Infinity));const pc=n=>n===null?"—":(n>=0?"+":"")+fmt(n)+"%";$("marginals").innerHTML=table(inc.map(i=>({label:i.label,symbol:i.symbol,detail:i.detail,a:pc(i.a),b:pc(i.b),bestA:i.a!==null&&i.a===maxA&&maxA>0,bestB:i.b!==null&&i.b===maxB&&maxB>0})),["副词条（单次）","方案 A 收益","方案 B 收益"]);
  updateSummary(a,b);
  renderSlot();
  save();}
@@ -209,7 +213,7 @@ function renderSlot(){
  const result=model.compare(data[editGroup],s,slot);
  if(result.error||(!result.peak&&!model.support)){$("advice").innerHTML='<p>'+esc(result.error||(model.anomaly?"该项为零，请核对异常剩余时间和面板。":"请先输入有效面板"))+'</p>';return;}
  const rows=result.rows,rank=[...rows].sort((a,b)=>b.score-a.score);
- const diff=lead(rank[0].score,rank[1].score);
+ const diff=lead(scoreBasis(rank[0]),scoreBasis(rank[1]));
  const bars=rows.map(r=>'<div class="slot-row'+(r.best?'':' secondary')+'"><div><strong>'+esc(r.label)+'</strong><small>'+(r.selected?"当前 · ":"")+esc(r.detail)+'</small></div><div class="slot-track"><div class="slot-fill" style="width:'+r.relative+'%"></div></div><b>'+fmt(r.score,multi()?2:1)+esc(r.unit||"")+'</b></div>').join("");
  const title=rank.every(r=>r.best)?"持平":rank[1].best?"并列":rank[0].label.split(' ')[0];
  let detail="",hint="已扣除所选 4 号主属性，按相同副词条模拟。领先幅度相对次优。";
