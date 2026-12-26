@@ -1,6 +1,6 @@
-/* Eight agents. Keep the existing print texture, torn edges and selfie rig. */
+/* Eleven agents. Keep the existing print texture, torn edges and selfie rig. */
 .agent-dock{margin:calc(9*var(--unit)) 1.2% calc(12*var(--unit));min-height:0;padding:6px 1.25%;gap:1vw}
-.agent-list{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;overflow:visible;padding:0 2px}
+.agent-list{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px;overflow:visible;padding:0 2px}
 .agent{min-width:0;width:100%;height:calc(54*var(--unit));font-size:calc(19*var(--unit));gap:6px;padding-left:3px;transition:background .15s, border-color .15s}
 .agent .agent-thumb{width:calc(55*var(--unit));border-radius:6px}
 .agent:hover{border-color:var(--blue)}
@@ -224,17 +224,18 @@ body:has(dialog[open]){overflow:hidden}
  #done{min-width:64px;padding:7px 5px}
 }
 
-/* Eight portraits. Keep avatars and labels together even on narrow screens. */
+/* Character portraits. Keep avatars and labels together even on narrow screens. */
 @media(min-width:761px){
- .agent-list{gap:calc(6*var(--unit))}
- .agent{font-size:calc(16*var(--unit));padding:0 calc(6*var(--unit)) 0 0}
- .agent .agent-thumb{width:calc(47*var(--unit));height:calc(45*var(--unit));margin-right:calc(6*var(--unit))}
+ .agent-list{gap:calc(7*var(--unit))}
+ .agent{flex-direction:column;padding:3px 0;font-size:max(11px,calc(15*var(--unit)));height:calc(80*var(--unit));line-height:1.2}
+ .agent .agent-thumb{width:calc(53*var(--unit));height:calc(48*var(--unit));margin:0 0 3px}
+ .agent-thumb img{object-position:center 44%}
  .agent.selected:after{top:0;right:1px;width:12px;height:12px;line-height:12px;font-size:9px}
 }
 @media(min-width:761px) and (max-width:1100px){
  .agent-dock .dock-label{display:none}
- .agent{font-size:clamp(11px,1.3vw,14px);height:clamp(37px,4.35vw,46px)}
- .agent .agent-thumb{width:3.7vw;height:3.7vw}
+ .agent{font-size:clamp(10px,1.26vw,13px);height:clamp(56px,7vw,69px);padding:2px 0}
+ .agent .agent-thumb{width:4.5vw;height:4.25vw}
 }
 @media(max-width:760px){
  .agent-list{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -293,4 +294,58 @@ body[data-role=phoenix]{--tone:#fb815a}
  .anomaly .outcomes :is(th,td){padding:4px 1px}
  .anomaly .outcomes button{letter-spacing:-.3px}
  .anomaly .panel-head .title-paper{font-size:15px}
+}
+
+/* Keep the comparison table and the disc controls readable at all breakpoints. */
+body[data-role=norma]{--tone:#6d9aff}
+body[data-role=roxy]{--tone:#77d9ce}
+body[data-role=robin]{--tone:#bfadff}
+.support .outcomes td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.support .outcomes button{white-space:nowrap}
+.support .slot-tabs button{padding-inline:calc(9*var(--unit))}
+.support .slot-row small{font-variant-numeric:tabular-nums;white-space:normal}
+.support .slot-foot button{padding:3px 7px}
+.support .editor .field{grid-template-columns:minmax(0,1fr) minmax(0,1.27fr)}
+.support .conditions .field{grid-template-columns:minmax(0,.95fr) minmax(0,1.4fr)}
+.support #buff{flex-basis:100%;margin-top:3px;line-height:1.45}
+.support .recommend strong{font-size:clamp(14px,calc(21*var(--unit)),22px)}
+.support .slot-row b{white-space:nowrap}
+.support .anomaly-note{margin-top:5px}
+.support #breakdown .applied{overflow-wrap:anywhere}
+.support .slot-row small,.support .slot-row strong{display:block}
+@media(min-width:761px) and (max-width:1100px){
+ .support .slot-row{grid-template-columns:minmax(0,1.15fr) minmax(12px,.45fr) auto}
+ .support .metrics :is(th,td){padding:4px 2px}
+ .support .editor .field-symbol{display:none}
+ .support .editor .field label{font-size:11px}
+ .support .slot-tabs button{padding-inline:6px}
+ .support .outcomes button,.support .outcomes td,.support .outcomes th{font-size:clamp(9px,1.09vw,11px)}
+}
+@media(max-width:760px){
+ .agent-list{display:flex;justify-content:center;flex-wrap:wrap}
+ .agent{min-width:0;width:calc((100% - 12px)/4)}
+ .agent .agent-thumb{margin:0 0 2px}
+ .support .editor .field{grid-template-columns:minmax(0,.85fr) minmax(0,1.18fr)}
+ .support .editor .field-name{line-height:1.1}
+ .support .slot-tabs button{padding:4px 8px}
+ .support .slot-row{grid-template-columns:minmax(0,1fr) minmax(10px,.22fr) auto}
+ .support .slot-row small{max-width:100%}
+ .support .slot-foot{line-height:2.4}
+ .support .slot-row b{font-size:11px}
+ .support .slot-content{grid-template-columns:minmax(0,1fr) 72px;gap:6px}
+ .support .recommend strong{font-size:17px}
+ body[data-role=norma] .name-eng span:first-child{font-size:clamp(11px,2.8vw,16px)}
+}
+@media(min-width:520px) and (max-width:760px){
+ .agent{width:calc((100% - 20px)/6)}
+}
+@media(max-width:374px){
+ .support .slot-tabs button{padding:4px 6px}
+ .support .editor .field{grid-template-columns:1fr}
+ .support .slot-row{grid-template-columns:minmax(0,1fr) auto}
+ .support .slot-content{grid-template-columns:minmax(0,1fr) 60px}
+ .support .slot-tabs{right:-5px}
+ .support #slot-title{font-size:15px}
+ .support .slot-row strong{font-size:11px}
+ .support .outcomes :is(th,td,button){font-size:clamp(9px,2.8vw,10px)}
 }

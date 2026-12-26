@@ -2,6 +2,19 @@
 
 绝区零角色面板评分工作台。纯静态站点，无后端、无第三方依赖。
 
+## V0.9.0 击破与防护
+
+[诺姆](https://gistpylab.github.io/zzz-panel-lab/?agent=norma) · [洛克茜](https://gistpylab.github.io/zzz-panel-lab/?agent=roxy) · [知更鸟](https://gistpylab.github.io/zzz-panel-lab/?agent=robin)
+
+新增三套重绘立绘与头像，分别提供 12、13、7 组配队。11 个角色独立保存方案。用表格左侧的行名切换判优项目，副词条和 4、5、6 号位主属性随之重算。
+
+- 诺姆按同招式的单次失衡值比较，暴击转失衡只用于特殊技、强化特殊技和终结技。技术鸿沟每层提高 3 个百分点失衡易伤，层数可以按方案填写。
+- 洛克茜按初始回能换算攻击与冲击。局内暴击率分别换算对应属性与风属性的暴伤或锐暴伤害。选择主力时自动切换职业对应的增益。
+- 知更鸟默认搭配挽昼和丽娜。初始生命达到 26,000 后加防满档，继续堆生命仍会提高单次盾量和每人持盾上限。协奏、重音节拍、特殊技等级、激昂咏叹和音擎被动独立可调。
+- 在「补充」中选择当前驱动盘。面板含主属性，5 号位属性伤害或穿透由选项自动计入。模拟换盘保持副词条相同。若失衡或辅助持平，可切换「本人直伤」或「每秒回能」判断取舍。
+- 「主力增幅」保留同一主力和另一位队友，以移除当前辅助提供的增益为基准。固定主力面板可在「队伍增益」修改。示例为单次出手，未模拟循环、实际覆盖率、失衡次数和护盾消耗。
+- [诺姆技能](https://astravoy.net/zh-Hans/zzz/agents/norma) · [洛克茜技能](https://astravoy.net/zh-Hans/zzz/agents/roxy) · [知更鸟技能](https://astravoy.net/zh-Hans/zzz/agents/robin) · [知更鸟配队](https://www.miyoushe.com/zzz/article/80116477) · [驱动盘属性](https://yuanaruru.com/zzz-wiki/zh-cn/systems/drive-disc-stats/)
+
 ## V0.8.0 异常与积蓄
 
 [维琳娜](https://gistpylab.github.io/zzz-panel-lab/?agent=velina) · [蕾米埃尔](https://gistpylab.github.io/zzz-panel-lab/?agent=remielle) · [菲欧妮](https://gistpylab.github.io/zzz-panel-lab/?agent=phoenix)

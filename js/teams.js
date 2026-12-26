@@ -12,9 +12,9 @@ const pairs={
   pyrois:["norma+astra-yao","dialyn+astra-yao","roxy+astra-yao","dialyn+sunna",
     "norma+sunna","roxy+sunna","norma+rina","astra-yao+nicole","trigger+astra-yao","anby+nicole"]
 };
-const names={rina:"丽娜",robin:"知更鸟",roxy:"洛克茜",koleda:"珂蕾妲",norma:"诺姆",
+const allyNames={rina:"丽娜",robin:"知更鸟",roxy:"洛克茜",koleda:"珂蕾妲",norma:"诺姆",
   trigger:"扳机",nicole:"妮可",dialyn:"琉音","astra-yao":"耀嘉音",sunna:"千夏",anby:"安比"};
-const supporting=["rina","astra-yao","sunna","nicole"];
+const supporting=["lucia","rina","astra-yao","sunna","nicole"];
 const on=x=>x==="on";
 const descriptions={
   norma:"嗯呢弹幕期间增伤 20%。一阶首席跟班按强化特殊技造成火伤后的层数计算。技术鸿沟至多增加 30% 失衡易伤，换盘时约去。",
@@ -29,9 +29,10 @@ const descriptions={
   nicole:"满核心，强化子弹或能量场命中后减防 40%，持续 3.5 秒。六影每层加 1.5% 暴击率。聚宝箱按触发后的 2 秒计算。",
   anby:"安比负责击破。普通失衡倍率在换盘时约去，可单独设置她提供的驱动盘增益。"
 };
-function setup(id,armor,{choice,toggle,num}){
+function setup(id,armor,{choice,toggle,num},presets={}){
+  const names={...allyNames,...presets.names};
   const sun=id==="sunbringer",wind=id==="severian",claret=id==="claret",ether=id==="pyrois";
-  const list=pairs[id]||[], labels={off:"手动 / 未选队友"};
+  const list=presets.list||pairs[id]||[], labels={off:"手动 / 未选队友"};
   for(const pair of list)labels[pair]=pair.split("+").map(k=>names[k]).join(" + ");
   const roster=sun?["rina","robin"]:[...new Set(list.flatMap(p=>p.split("+")))];
   const defaults={},fields=[],hints={},levels=Object.fromEntries(Array.from({length:16},(_,i)=>[i+1,"Lv. "+(i+1)]));
@@ -41,17 +42,23 @@ function setup(id,armor,{choice,toggle,num}){
   }
   if(!sun)add("off",choice("squad","常用配队",labels,"只启用所选两位队友的设置。手动补充项始终保留，请排除已计入的加成。","常用配队"));
   for(const k of roster){
+    if(presets.leads?.includes(k))continue;
     hints[names[k]]=descriptions[k];
     const select=(key,label,options,help,value="0")=>add(value,choice(key,label,options,help),k);
     const flag=(key,label,yes,help,value="off",no="未生效")=>add(value,toggle(key,label,help,"",yes,no),k);
     const number=(key,label,unit,help,max,value)=>add(value,num(key,label,unit,help,max),k);
     const stacks=(key,label,amount,help)=>select(key,label,{0:"未计入",1:"1 层 +"+amount+"%",2:"2 层 +"+(amount*2)+"%"},help);
     switch(k){
+      case "lucia":
+        hints[names[k]]="满核心、12 级特殊技。按破暗与长夜诗篇生效期间计算。每 200 点生命提升 7.4 贯穿力。";
+        flag("luciaActive","破暗与长夜诗篇","已生效","全队贯穿力上限 900，暴伤 +30%。","on");
+        number("luciaHp","卢西娅初始生命","","24,000 达到上限。",100000,24000);
+        break;
       case "rina":
         select("rina","穿透共享",{off:"未生效",base:"基础 / 范围外",near:"1 影以上 · 近人偶"},"满核心，基础共享上限 30%。一影以上、人偶 10 米内按 130% 计算。",sun?"off":"base");
         number("rinaPen","丽娜局外穿透率","%","不含潜能在局内提供的 1.6%。满配示例为 70.4%。",100,70.4);
-        flag("potential",armor?"穿透转防御":"穿透转攻击","潜能生效","共享期间，丽娜自身穿透率 +1.6%，每 1% 提供"+(armor?" 6.5 防御，最多 468。":" 8 攻击，最多 576。"),"on","未解锁");
-        if(claret)flag("shock","场上有感电目标","电伤 +10%","克拉蕾可触发丽娜的额外能力。场上存在感电敌人时生效。");
+        flag("potential",presets.leads?"潜能转化":armor?"穿透转防御":"穿透转攻击","潜能生效","共享期间，丽娜自身穿透率 +1.6%，每 1% 提供"+(presets.leads?" 给锋御 6.5 防御，最多 468。其余角色 8 攻击，最多 576。":armor?" 6.5 防御，最多 468。":" 8 攻击，最多 576。"),"on","未解锁");
+        if(claret||presets.leads)flag("shock","场上有感电目标","电伤 +10%","克拉蕾可触发丽娜的额外能力。场上存在感电敌人时生效。");
         select("cradle","啜泣摇篮",{0:"未计入","10":"一阶 · 初始 +10%","20.2":"一阶 · 满层 +20.2%"},"人偶在场时按选定层数计算，其他层数可手填共用增伤。");
         break;
       case "robin":
@@ -118,9 +125,9 @@ function setup(id,armor,{choice,toggle,num}){
     if(sun)return ["rina","robin"].filter(k=>s[k]!=="off");
     return list.includes(s.squad)?s.squad.split("+"):[];
   }
-  function calculate(s){
+  function calculate(s,asArmor=armor){
     const active=members(s);
-    const p={atk:0,rate:0,def:0,rdef:0,rp:0,bdef:0,crit:0,cd:0,sharp:0,dmg:0,pen:0,shred:0,
+    const p={sheer:0,atk:0,rate:0,def:0,rdef:0,rp:0,bdef:0,crit:0,cd:0,sharp:0,dmg:0,pen:0,shred:0,
       windAlly:wind&&(active.length?active.includes("roxy"):on(s.ally)),active,
       name:active.map(k=>names[k]).join(" + "),sources:[]};
     function addBuff(source,values){
@@ -130,17 +137,21 @@ function setup(id,armor,{choice,toggle,num}){
     }
     const sets=new Map();
     for(const k of active){
+      if(presets.leads?.includes(k))continue;
       const apply=values=>addBuff(names[k],values);
       switch(k){
+        case "lucia":
+          if(on(s.luciaActive))apply({sheer:Math.min(900,12+Math.floor(s.luciaHp/200)*7.4),cd:30});
+          break;
         case "rina":
           if(s.rina!=="off"){
             const potential=on(s.potential);
             p.rp=s.rinaPen+(potential?1.6:0);
-            p.rdef=armor&&potential?Math.min(468,p.rp*6.5):0;
+            p.rdef=asArmor&&potential?Math.min(468,p.rp*6.5):0;
             apply({pen:Math.min(30,12+p.rp*.25)*(s.rina==="near"?1.3:1),def:p.rdef,
-              atk:!armor&&potential?Math.min(576,p.rp*8):0,dmg:+s.cradle});
+              atk:!asArmor&&potential?Math.min(576,p.rp*8):0,dmg:+s.cradle});
           }
-          if(claret&&on(s.shock))addBuff("感电",{dmg:10});
+          if((claret||asArmor&&active.includes("claret"))&&on(s.shock))addBuff("感电",{dmg:10});
           break;
         case "robin":
           if(s.robin!=="off"){
@@ -150,7 +161,7 @@ function setup(id,armor,{choice,toggle,num}){
           }
           break;
         case "roxy":
-          apply({[armor?"sharp":"cd"]:on(s.infused)?Math.min(100,s.roxyCrit)*(armor ? 0.2 : 0.4):0,dmg:on(s.roxyGear)?20:0});
+          apply({[asArmor?"sharp":"cd"]:on(s.infused)?Math.min(100,s.roxyCrit)*(asArmor ? 0.2 : 0.4):0,dmg:on(s.roxyGear)?20:0});
           if(wind)addBuff("风回无终 · 同属性",{dmg:30});
           break;
         case "koleda":apply({dmg:on(s.furnace)?35:0,sharp:on(s.blast)?12:0});break;

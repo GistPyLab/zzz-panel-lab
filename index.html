@@ -6,13 +6,14 @@
 <meta name="theme-color" content="#181818">
 <title>ZZZ PANEL LAB · 角色面板评分</title>
 <link rel="stylesheet" href="assets/style.css?v=060">
-<script defer src="js/teams.js?v=070"></script>
+<script defer src="js/teams.js?v=090"></script>
 <script defer src="js/models.js?v=070"></script>
 <script defer src="js/anomaly.js?v=080"></script>
-<script defer src="js/app.js?v=080"></script>
+<script defer src="js/support.js?v=090"></script>
+<script defer src="js/app.js?v=090"></script>
 <link rel="stylesheet" href="assets/selfie.css?v=061">
 <script defer src="js/selfie.js?v=060"></script>
-<link rel="stylesheet" href="assets/lab.css?v=080">
+<link rel="stylesheet" href="assets/lab.css?v=090">
 </head>
 <body>
 <div class="site" id="top">
@@ -33,8 +34,8 @@
   <article class="panel metrics"><h2 class="title-paper">关键面板总览</h2><div id="metrics" class="table-box"></div></article>
   <article class="panel gauges"><h2 class="title-paper" id="gauge-title">暴击溢出检查</h2><div id="gauges"></div></article>
   <article class="panel marginals"><h2 class="title-paper">副词条边际收益 <small>（<span id="marginal-name">挽昼</span>）</small></h2><div id="marginals" class="table-box"></div><p class="small-note">单条词条增加后的实际评分提升，其他条件不变。</p></article>
-  <article class="panel slots"><h2 class="title-paper" id="slot-title">4号位主属性对比</h2><div class="slot-tabs switch"><button type="button" id="tab-4">4 号</button><button type="button" id="tab-5">5 号</button></div><div id="advice"></div></article>
-  <footer><span>ZZZ PANEL LAB / FAN-MADE · V0.8.0</span><span>本地计算 · <span id="storage-status">自动保存</span> · 非官方</span></footer>
+  <article class="panel slots"><h2 class="title-paper" id="slot-title">4号位主属性对比</h2><div class="slot-tabs switch"><button type="button" id="tab-4">4 号</button><button type="button" id="tab-5">5 号</button><button type="button" id="tab-6" hidden>6 号</button></div><div id="advice"></div></article>
+  <footer><span>ZZZ PANEL LAB / FAN-MADE · V0.9.0</span><span>本地计算 · <span id="storage-status">自动保存</span> · 非官方</span></footer>
  </main>
  <div id="pull-layer" class="pull-layer" hidden><svg class="pull-rope" aria-hidden="true"><path id="rope-shadow" fill="none" stroke="#0c0b0a" stroke-width="5" stroke-linecap="round"/><path id="rope-color" fill="none" stroke="#f15c27" stroke-width="2.6" stroke-linecap="round"/><path id="rope-highlight" fill="none" stroke="#ffd0a2" stroke-width=".65" stroke-linecap="round"/></svg><button type="button" id="pull-charm" class="pull-charm" title="拖动挂饰，松手拍照" aria-label="拉动挂饰，松手触发拍照；也可按空格或回车"><img id="charm-art" alt="" draggable="false"><span class="charm-fallback" aria-hidden="true">✦</span></button><div id="pull-hint" class="pull-hint" aria-hidden="true">PULL / 拉一下</div><span id="photo-status" class="sr" role="status" aria-live="polite"></span></div>
 </div>
