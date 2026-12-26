@@ -302,20 +302,10 @@ function model(id,romanName,element,version,base,first,second){
     vortex:"乱流 ＝ 非风异常基础值 × 乱流倍率 × 增伤区 × 灼蚀期望",
     buildup:"积蓄效率 ＝ 有效掌控 × 积蓄效率区 × 积蓄抗性区",
     direct:"流明直伤 ＝ 本人攻击 × 增伤区 × 防御区（100% 倍率）"})[s.metric];
-  const sources=[
-    {label:name+"技能",url:"https://astravoy.net/zh-Hans/zzz/agents/"+id},
-    {label:"高难配队记录",url:"https://astravoy.net/zh-Hans/zzz/team-comps/"+id},
-    {label:"异常与防御",url:"https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/"},
-    {label:"紊乱与乱流",url:"https://github.com/ZztIsolation/zzz_calculator/blob/main/docs/modeling.md"},
-    {label:"虚曜与异化",url:"https://www.4399.com/pcgame/topic/53681368.html"},
-    {label:"驱动盘",url:"https://zzz.gachabase.net/drive-discs/release/3.4.0/20992092?lang=chs"},
-    {label:"音擎",url:"https://astravoy.net/zh-Hans/zzz/w-engines"},
-    ...team.roster.map(k=>({label:names[k],url:"https://astravoy.net/zh-Hans/zzz/agents/"+(k==="yu"?"nangong-yu":k)}))
-  ];
   return {id,name,romanName,roman:id.toUpperCase(),version,element,el:element,type:"异常",title:"攻击力",stat:"atk",
     anomaly:true,armor:false,sun:false,team,fields,settings,conditions,defaults:preset(first),alternate:preset(second),
     evaluate,summary,increments,compare,notes,theme,gaugeTitle:"异常与积蓄对比",previewFormula,
-    formula:previewFormula(null,null,conditions),formulaNotes,sources,
+    formula:previewFormula(null,null,conditions),formulaNotes,
     note:"示例参数可改。表中各行独立比较，不能用来预估全队 DPS 或跨角色排名。"};
 }
 root.PanelModels.push(

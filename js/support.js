@@ -33,7 +33,6 @@ const title={daze:"单次失衡",stun:"失衡易伤",critGift:"队友暴伤",gai
   shield:"单次护盾",cap:"持盾上限",direct:"本人直伤",energy:"每秒回能"};
 const units={gain:"%",stun:"%",critGift:"%",direct:"万"};
 const equip="当前驱动盘",more="本人面板补充",target="主力面板",enemy="敌人与穿透",combat="战斗条件";
-const baseURL="https://astravoy.net/zh-Hans/zzz/";
 const critFactor=(c,d,armor)=> (1+clamp(c/100)*d/100)*(1+(armor?clamp(c/100-1)*d/100:0));
 const hpBase=8754;
 function make(id,romanName,element,version,baseImpact,baseAtk){
@@ -274,20 +273,12 @@ function make(id,romanName,element,version,baseImpact,baseAtk){
     "本人直伤按同招式、未失衡、无额外减伤的命中期望估算，单位为万。每次用攻击 × 技能倍率"+(bird?"，震律齐鸣另加局内最大生命的 140%":"")+"，再乘暴击期望、增伤、防御和抗性区。防御倍率 = 794 ÷ (794 + 剩余防御)。",
     "换盘只改变一块满级 S 盘主属性，固定副词条、套装与当前触发状态。输入已穿盘的完整局外面板。元素伤害、穿透率由 5 号位另加，回能盘增加 0.72/秒。冲击按白值 "+baseImpact+" 换算。"+(bird?"生命按白值 8,754 换算。":"")+"游戏面板取整可能使临界档位相差一点。"
   ];
-  const sources=[{label:name+"技能与倍率",url:baseURL+"agents/"+id},
-    {label:"满级属性",url:"https://yuanaruru.com/zzz-wiki/zh-cn/agents/"+id+"/"},
-    {label:"配队参考",url:bird?"https://www.miyoushe.com/zzz/article/80116477":baseURL+"team-comps/"+id},
-    {label:"挽昼配队",url:"https://www.miyoushe.com/wd/article/79948802"},
-    {label:"战斗机制",url:"https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/"},
-    {label:"驱动盘属性",url:"https://yuanaruru.com/zzz-wiki/zh-cn/systems/drive-disc-stats/"},
-    {label:"音擎",url:baseURL+"w-engines"},
-    ...team.roster.filter(k=>!leads.includes(k)).map(k=>({label:team.names[k],url:baseURL+"agents/"+k}))];
   const theme={...root.PanelModels[0].theme,thumbnail:"assets/art/"+id+"-avatar-v9.webp",
     portrait:"assets/art/"+id+"-portrait-v9.webp",portraitFallback:""};
   return {id,name,version,romanName,roman:id.toUpperCase(),el:element,element,type:bird?"防护":"击破",
     support:true,armor:false,sun:false,gaugeTitle:bird?"生存与辅助对比":"失衡与增益对比",title:bird?"生命值":"冲击力",stat:bird?"hp":"impact",
     theme,team,settings,conditions,fields,defaults,alternate,summary,evaluate,compare,notes,increments,previewFormula,
-    formula:formulae[keys[0]],formulaNotes,sources,note:"配队和面板均为可调整的示例。更换队友后请校对主力数值和增益覆盖。单次对比不代表全队循环输出。"};
+    formula:formulae[keys[0]],formulaNotes,note:"配队和面板均为可调整的示例。更换队友后请校对主力数值和增益覆盖。单次对比不代表全队循环输出。"};
 }
 root.PanelModels.push(make("norma","Norma","火","3.0",106,1475),
   make("roxy","Roxy","风","3.2",100,1454),make("robin","Robin","以太","3.4",90,1344));

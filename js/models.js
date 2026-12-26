@@ -183,18 +183,13 @@ function model([id,name,romanName,element,version,base,left,right]){
   ];
   if(sun)formulaNotes.push("自动模式下，极昼、星之碑、蜃炎梦火提供 40%、12%、20% 暴击率。荆棘玫瑰加 15% 伤害，按初始防御 1000 / 1800 提供 8% / 16% 暴击率。丽娜和知更鸟按已触发时的快照计算。双辅预设假定丽娜满核心、潜能转防生效且靠近人偶，知更鸟 12 级特殊技和重音节拍生效。请根据装备调整。");
   if(!sun)formulaNotes.push("常用配队按当前所选的两位队友计算，双方共用。预设默认取核心 F、技能增益已触发、无额外影画和专属音擎加成。丽娜默认已解锁潜能并提供基础共享，珂蕾妲默认潜能生效。按实战调整状态，手填增益与预设相加。队友四件套只选已触发的档位，同名套装只计最高档。"+(wind?"选择配队后自动判断其他风属性队友，清除配队后恢复手动设置。":""));
-  const sources=[{label:name+"技能",url:"https://astravoy.net/zh-Hans/zzz/agents/"+id},
-    {label:"伤害与防御",url:"https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/"}];
-  if(!sun)sources.push({label:"配队参考",url:wind?"https://www.miyoushe.com/sr/article/79549683":"https://astravoy.net/zh-Hans/zzz/team-comps/"+id});
-  for(const k of team.roster)sources.push({label:team.names[k],url:"https://astravoy.net/zh-Hans/zzz/agents/"+k});
-  sources.push({label:"驱动盘",url:"https://astravoy.net/zh-Hans/zzz/drive-discs"},{label:"音擎",url:"https://astravoy.net/zh-Hans/zzz/w-engines"});
   const artVersion=sun?"v5":"v6";
   const art=kind=>"assets/art/"+id+"-"+kind+"-"+artVersion+".webp";
   return {id,name,romanName,version,element,armor,sun,stat,title,el,limit,roman:id.toUpperCase(),type:armor?"锋御":"强攻",
     theme:{...theme,portrait:art("portrait"),thumbnail:art("avatar"),
       portraitFallback:sun?"assets/art/sunbringer-collage-v4.webp":""},
     defaults:preset(left),alternate:preset(right),conditions,fields,settings,team,evaluate,increments,compare,
-    formula,formulaNotes,sources,
+    formula,formulaNotes,
     gaugeTitle:armor?"锐暴上限检查":"暴击上限检查",
     summary:(v,s,e)=>[
       {label:"局内"+title,symbol:armor?"⛨":"◆",value:e.power},
