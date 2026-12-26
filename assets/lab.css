@@ -1,6 +1,6 @@
-/* Five agents. Keep the existing print texture, torn edges and selfie rig. */
+/* Eight agents. Keep the existing print texture, torn edges and selfie rig. */
 .agent-dock{margin:calc(9*var(--unit)) 1.2% calc(12*var(--unit));min-height:0;padding:6px 1.25%;gap:1vw}
-.agent-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:visible;padding:0 2px}
+.agent-list{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;overflow:visible;padding:0 2px}
 .agent{min-width:0;width:100%;height:calc(54*var(--unit));font-size:calc(19*var(--unit));gap:6px;padding-left:3px;transition:background .15s, border-color .15s}
 .agent .agent-thumb{width:calc(55*var(--unit));border-radius:6px}
 .agent:hover{border-color:var(--blue)}
@@ -222,4 +222,75 @@ body:has(dialog[open]){overflow:hidden}
  .configure .config-grid .field label,.configure .input-wrap select{font-size:11px}
  #dialog-result{gap:4px;font-size:12px}
  #done{min-width:64px;padding:7px 5px}
+}
+
+/* Eight portraits. Keep avatars and labels together even on narrow screens. */
+@media(min-width:761px){
+ .agent-list{gap:calc(6*var(--unit))}
+ .agent{font-size:calc(16*var(--unit));padding:0 calc(6*var(--unit)) 0 0}
+ .agent .agent-thumb{width:calc(47*var(--unit));height:calc(45*var(--unit));margin-right:calc(6*var(--unit))}
+ .agent.selected:after{top:0;right:1px;width:12px;height:12px;line-height:12px;font-size:9px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .agent-dock .dock-label{display:none}
+ .agent{font-size:clamp(11px,1.3vw,14px);height:clamp(37px,4.35vw,46px)}
+ .agent .agent-thumb{width:3.7vw;height:3.7vw}
+}
+@media(max-width:760px){
+ .agent-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .agent{height:56px;line-height:1.1}
+ .agent .agent-thumb{height:32px;width:35px;margin-bottom:2px}
+}
+body[data-role=velina]{--tone:#7fd3f4}
+body[data-role=remielle]{--tone:#f396c1}
+body[data-role=phoenix]{--tone:#fb815a}
+.anomaly .gauges{padding-left:calc(6*var(--unit));padding-right:calc(6*var(--unit))}
+.anomaly #gauges{width:100%;min-width:0}
+.anomaly .outcomes{font-size:max(11px,calc(13*var(--unit)));font-variant-numeric:tabular-nums}
+.outcomes :is(td,th){padding:calc(4.5*var(--unit)) calc(4*var(--unit));text-align:center}
+.outcomes tbody th{text-align:left;padding:1px 3px}
+.outcomes button{font:inherit;color:#adeef2;border:0;background:none;text-align:left;width:100%;padding:5px 4px;cursor:pointer;border-radius:3px;font-weight:800}
+.outcomes button:hover,.outcomes button:focus-visible{background:#8be8e5;color:#131412}
+.outcomes button[aria-pressed=true]{color:#181812;background:var(--yellow)}
+.outcomes tr.active-metric{background:#fff2ba15}
+.outcomes .metric-diff{font-weight:750;color:#a3e5e7}
+.anomaly-note{margin:8px 2px 0;color:#deded7;font-size:max(11px,calc(12*var(--unit)));line-height:1.55}
+.anomaly .slot-row{grid-template-columns:minmax(0,1.4fr) minmax(0,.95fr) minmax(66px,auto)}
+.anomaly .slot-row strong{font-size:max(12px,calc(14*var(--unit)))}
+.anomaly .slot-row small{line-height:1.3}
+.anomaly #buff{font-size:max(11px,calc(12*var(--unit)))}
+.anomaly #breakdown .applied{font-size:12px;line-height:1.5}
+.anomaly .formula-paper.long{font-size:calc(19*var(--unit))}
+.anomaly .input-wrap select{min-width:0}
+.anomaly .score output{font-size:calc(40*var(--unit))}
+.anomaly .score.wide output{font-size:calc(33*var(--unit))}
+@media(min-width:761px) and (max-width:1100px){
+ .anomaly .outcomes{font-size:clamp(9.5px,1.07vw,11px)}
+ .anomaly .outcomes td,.anomaly .outcomes th,.anomaly .outcomes button{padding:4px 1px}
+ .anomaly .gauge-detail,.anomaly-note,.anomaly #buff{font-size:10px}
+ .anomaly .slot-row{grid-template-columns:minmax(0,1.6fr) minmax(0,.65fr) 56px}
+ .anomaly .slot-row b{font-size:10px}
+ .anomaly .conditions .field{grid-template-columns:1fr 1.4fr;gap:0}
+ .anomaly .conditions select{font-size:10px}
+}
+@media(max-width:760px){
+ .anomaly .formula-paper.long{font-size:clamp(12px,3.4vw,17px)}
+ .anomaly .score output{font-size:clamp(21px,6.5vw,40px)}
+ .anomaly .score.wide output{font-size:clamp(16px,5vw,31px)}
+ .anomaly .gauges{grid-row:6}
+ .anomaly .metrics{grid-row:7}
+ .anomaly .outcomes{font-size:clamp(10px,3vw,14px)}
+ .anomaly .outcomes :is(th,td){padding:5px 2px}
+ .anomaly .outcomes button{padding:6px 3px}
+ .anomaly-note{font-size:12px}
+ .anomaly .slot-row{grid-template-columns:1fr minmax(22px,.36fr) auto}
+ .anomaly .slot-row small{font-size:10px}
+ .anomaly .name-eng span:first-child{font-size:clamp(12px,3.35vw,16px)}
+ body[data-role=remielle] .name-paper h1{font-size:clamp(23px,6.6vw,38px)}
+}
+@media(max-width:374px){
+ .anomaly .slot-row{grid-template-columns:1fr auto}
+ .anomaly .outcomes :is(th,td){padding:4px 1px}
+ .anomaly .outcomes button{letter-spacing:-.3px}
+ .anomaly .panel-head .title-paper{font-size:15px}
 }

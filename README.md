@@ -2,6 +2,18 @@
 
 绝区零角色面板评分工作台。纯静态站点，无后端、无第三方依赖。
 
+## V0.8.0 异常与积蓄
+
+[维琳娜](https://gistpylab.github.io/zzz-panel-lab/?agent=velina) · [蕾米埃尔](https://gistpylab.github.io/zzz-panel-lab/?agent=remielle) · [菲欧妮](https://gistpylab.github.io/zzz-panel-lab/?agent=phoenix)
+
+三位角色各有独立的立绘、头像与 A/B 存档，提供 10、13、10 组配队预设。点选对比表中的项目或使用「判优项目」，可以切换主评分、词条收益和主属性建议。伤害按万显示，积蓄按相同招式基础值的百分比显示。
+
+- 维琳娜用初始回能换算增伤和掌控。风化与乱流分开计算。风化和另一种异常相遇时结算乱流，乱流采用非风来源的攻击、精通、增伤及穿透。
+- 蕾米埃尔以同来源的 1 至 3 枚虚曜估算耀变，使用异化后的队友记录。5 号位比较攻击和穿透，全队加攻受初始攻击力影响，常规耀变不继承本人穿透。流明点数按招式施加，积蓄一栏显示队友的效率。未模拟特殊虚曜。
+- 菲欧妮独立计算灼蚀暴击、完整灼烧及按剩余整跳结算的伤害。局外精通若已含涅槃的 85 点，请在「技能与面板」关闭该项。灼蚀不影响普通紊乱。
+- 「队伍增益」可核对条件、音擎、队友增益和敌防。非风来源用共用示例，换队后请按新队友实际个人面板调整，排除已勾选的全队增益。多来源积蓄、混合虚曜和实战覆盖率需要另行分析。缺少触发条件时，假设结算行标为「参照」。不同结算不相加。
+- 角色资料及配队取自 [AstraVoy](https://astravoy.net/zh-Hans/zzz/team-comps/velina)。可对照[异常与紊乱机制](https://yuanaruru.com/zzz-wiki/zh-cn/systems/combat/)、[乱流倍率](https://github.com/ZztIsolation/zzz_calculator/blob/main/docs/modeling.md)、[异化与耀变](https://www.4399.com/pcgame/topic/53681368.html)及站内「数据与公式」的各角色链接。
+
 ## V0.7.0 配队增益与 5 号盘
 
 [打开 ZZZ Panel Lab](https://gistpylab.github.io/zzz-panel-lab/)
@@ -56,6 +68,7 @@
 index.html          通用界面与语义结构
 assets/style.css    独立视觉系统
 js/models.js        角色注册表、模型及数据定义（纯函数）
+js/anomaly.js       异常队伍、结算来源、换盘和积蓄效率
 js/app.js           通用渲染、输入、比较、本地保存
 ```
 

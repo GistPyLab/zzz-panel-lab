@@ -8,10 +8,11 @@
 <link rel="stylesheet" href="assets/style.css?v=060">
 <script defer src="js/teams.js?v=070"></script>
 <script defer src="js/models.js?v=070"></script>
-<script defer src="js/app.js?v=070"></script>
+<script defer src="js/anomaly.js?v=080"></script>
+<script defer src="js/app.js?v=080"></script>
 <link rel="stylesheet" href="assets/selfie.css?v=061">
 <script defer src="js/selfie.js?v=060"></script>
-<link rel="stylesheet" href="assets/lab.css?v=070">
+<link rel="stylesheet" href="assets/lab.css?v=080">
 </head>
 <body>
 <div class="site" id="top">
@@ -25,15 +26,15 @@
  <main id="workbench" class="board">
   <aside class="character-art" aria-hidden="true"><div class="print"><img id="portrait-art" alt="" width="972" height="1619" fetchpriority="high"></div><span id="art-mark" hidden>日</span></aside>
   <section class="identity" aria-labelledby="character-name"><div class="name-paper"><h1 id="character-name">挽昼</h1><div class="name-eng"><span id="roman-name">Wanzhou</span><span id="roman-code">SUNBRINGER</span></div></div><div class="tags" id="tags"></div><div class="mobile-switch switch"><button type="button" id="quick-a">方案 A</button><button type="button" id="quick-b">方案 B</button></div></section>
-  <section class="hero-formula"><h2 class="title-paper blue">伤害评分公式 <small>（局内期望）</small></h2><div class="formula-line"><div class="formula-paper" id="hero-formula">—</div><button type="button" class="paper-btn" data-dialog="formula"><span>▤</span> 公式说明 ↗</button></div></section>
+  <section class="hero-formula"><h2 class="title-paper blue"><span id="formula-title">伤害评分公式</span> <small id="formula-context">（局内期望）</small></h2><div class="formula-line"><div class="formula-paper" id="hero-formula">—</div><button type="button" class="paper-btn" data-dialog="formula"><span>▤</span> 公式说明 ↗</button></div></section>
   <article class="panel light editor" id="editor"><h2 class="title-paper">局外面板 <span class="yellow-mark" id="editing">A</span></h2><div class="field-list" id="fields-a"></div><div class="field-list" id="fields-b" hidden></div><button type="button" class="strips" id="gear-btn">装备补充</button><p class="panel-note" id="editor-note">当前编辑方案 A · 自动计算</p></article>
-  <article class="panel comparison" id="comparison"><header class="panel-head"><h2 class="title-paper">伤害评分对比</h2><div class="actions"><div class="switch" role="group" aria-label="选择编辑方案"><button type="button" id="edit-a" aria-pressed="true">方案 A</button><button type="button" id="edit-b" aria-pressed="false">方案 B</button></div><button type="button" id="swap" class="outline-btn">⇄ 对调</button></div></header><div class="scores"><div class="score a" id="card-a"><span>方案 A <small id="state-a"></small></span><output id="score-a">—</output></div><div class="vs" aria-hidden="true">VS</div><div class="score b" id="card-b"><span>方案 B <small id="state-b"></small></span><output id="score-b">—</output></div></div><div class="verdict"><span id="winner" aria-live="polite">—</span><output id="lead">—</output><span class="rise" aria-hidden="true">↗</span></div><div class="squad"><button type="button" id="preset">丽娜 + 知更鸟</button><select id="team-choice" aria-label="常用配队" hidden></select><button type="button" id="team-btn">队伍增益 ↗</button><span id="buff"></span></div><p class="compare-note"><span id="lead-note"></span><button type="button" id="reset">↺ 恢复示例</button></p></article>
+  <article class="panel comparison" id="comparison"><header class="panel-head"><h2 class="title-paper" id="score-title">伤害评分对比</h2><div class="actions"><div class="switch" role="group" aria-label="选择编辑方案"><button type="button" id="edit-a" aria-pressed="true">方案 A</button><button type="button" id="edit-b" aria-pressed="false">方案 B</button></div><button type="button" id="swap" class="outline-btn">⇄ 对调</button></div></header><div class="scores"><div class="score a" id="card-a"><span>方案 A <small id="state-a"></small></span><output id="score-a">—</output></div><div class="vs" aria-hidden="true">VS</div><div class="score b" id="card-b"><span>方案 B <small id="state-b"></small></span><output id="score-b">—</output></div></div><div class="verdict"><span id="winner" aria-live="polite">—</span><output id="lead">—</output><span class="rise" aria-hidden="true">↗</span></div><div class="squad"><button type="button" id="preset">丽娜 + 知更鸟</button><select id="team-choice" aria-label="常用配队" hidden></select><button type="button" id="team-btn">队伍增益 ↗</button><span id="buff"></span></div><p class="compare-note"><span id="lead-note"></span><button type="button" id="reset">↺ 恢复示例</button></p></article>
   <article class="panel light conditions" id="settings"><h2 class="title-paper">计算条件</h2><div class="field-list" id="settings-fields"></div><p id="method" class="panel-note"></p><button type="button" class="strips" id="more-btn">更多条件 ↗</button></article>
   <article class="panel metrics"><h2 class="title-paper">关键面板总览</h2><div id="metrics" class="table-box"></div></article>
   <article class="panel gauges"><h2 class="title-paper" id="gauge-title">暴击溢出检查</h2><div id="gauges"></div></article>
   <article class="panel marginals"><h2 class="title-paper">副词条边际收益 <small>（<span id="marginal-name">挽昼</span>）</small></h2><div id="marginals" class="table-box"></div><p class="small-note">单条词条增加后的实际评分提升，其他条件不变。</p></article>
   <article class="panel slots"><h2 class="title-paper" id="slot-title">4号位主属性对比</h2><div class="slot-tabs switch"><button type="button" id="tab-4">4 号</button><button type="button" id="tab-5">5 号</button></div><div id="advice"></div></article>
-  <footer><span>ZZZ PANEL LAB / FAN-MADE · V0.7.0</span><span>本地计算 · <span id="storage-status">自动保存</span> · 非官方</span></footer>
+  <footer><span>ZZZ PANEL LAB / FAN-MADE · V0.8.0</span><span>本地计算 · <span id="storage-status">自动保存</span> · 非官方</span></footer>
  </main>
  <div id="pull-layer" class="pull-layer" hidden><svg class="pull-rope" aria-hidden="true"><path id="rope-shadow" fill="none" stroke="#0c0b0a" stroke-width="5" stroke-linecap="round"/><path id="rope-color" fill="none" stroke="#f15c27" stroke-width="2.6" stroke-linecap="round"/><path id="rope-highlight" fill="none" stroke="#ffd0a2" stroke-width=".65" stroke-linecap="round"/></svg><button type="button" id="pull-charm" class="pull-charm" title="拖动挂饰，松手拍照" aria-label="拉动挂饰，松手触发拍照；也可按空格或回车"><img id="charm-art" alt="" draggable="false"><span class="charm-fallback" aria-hidden="true">✦</span></button><div id="pull-hint" class="pull-hint" aria-hidden="true">PULL / 拉一下</div><span id="photo-status" class="sr" role="status" aria-live="polite"></span></div>
 </div>
